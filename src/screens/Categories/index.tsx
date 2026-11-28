@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, Footer } from './styles';
 
 // Hooks
 import { useCategoriesQuery } from '@hooks/useCategoriesQuery';
@@ -128,15 +128,6 @@ export function Categories() {
               onRefresh={() => handleRefresh()}
             />
           }
-          ListFooterComponent={
-            <Button.Root
-              onPress={() => handleOpenRegisterCategoryModal()}
-              style={{ marginTop: 16 }}
-            >
-              <Button.Text text='Criar Nova Categoria' />
-            </Button.Root>
-          }
-          ListFooterComponentStyle={{ flex: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
@@ -144,6 +135,15 @@ export function Categories() {
           }}
           showsVerticalScrollIndicator={false}
         />
+
+        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
+          <Button.Root
+            onPress={() => handleOpenRegisterCategoryModal()}
+            style={{ marginHorizontal: 20 }}
+          >
+            <Button.Text text='Criar Nova Categoria' />
+          </Button.Root>
+        </Footer>
 
         <ModalView
           type={categoryID !== '' ? 'secondary' : 'primary'}

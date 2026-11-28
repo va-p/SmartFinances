@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, Footer } from './styles';
 
 import { useTagsQuery } from '@hooks/useTagsQuery';
 import { useDeleteTagMutation } from '@hooks/useTagMutations';
@@ -137,15 +137,6 @@ export function Tags() {
               onRefresh={() => handleRefresh()}
             />
           }
-          ListFooterComponent={
-            <Button.Root
-              onPress={() => handleOpenRegisterTagModal()}
-              style={{ marginTop: 16 }}
-            >
-              <Button.Text text='Criar Nova Etiqueta' />
-            </Button.Root>
-          }
-          ListFooterComponentStyle={{ flex: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
@@ -153,6 +144,15 @@ export function Tags() {
           }}
           showsVerticalScrollIndicator={false}
         />
+
+        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
+          <Button.Root
+            onPress={() => handleOpenRegisterTagModal()}
+            style={{ marginHorizontal: 20 }}
+          >
+            <Button.Text text='Criar Nova Etiqueta' />
+          </Button.Root>
+        </Footer>
 
         <ModalView
           type={tagID !== '' ? 'secondary' : 'primary'}
