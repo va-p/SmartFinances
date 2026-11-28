@@ -569,7 +569,6 @@ export function InstitutionDetails() {
           <SearchBar
             control={control}
             onClear={() => reset()}
-            style={{ marginHorizontal: 0 }}
           />
         )}
 

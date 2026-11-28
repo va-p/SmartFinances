@@ -21,23 +21,23 @@ import {
 } from './styles';
 
 // Hooks
-import { useAccountsQuery } from '@hooks/useAccountsQuery';
 import { useScreenTrace } from '@hooks/useScreenTrace';
+import { useAccountsQuery } from '@hooks/useAccountsQuery';
 import { useTransactionsQuery } from '@hooks/useTransactionsQuery';
 import { useBottomTabBarHeight } from '@hooks/useBottomTabBarHeight';
 
 // Utils
 import formatCurrency from '@utils/formatCurrency';
 import { convertCurrency } from '@utils/convertCurrency';
+import { filterItemsByQuery } from '@utils/filterItemsByQuery';
 import { buildNetWorthEvolution } from '@utils/buildNetWorthEvolution';
 import { calculateRealizedTotalAssets } from '@utils/calculateRealizedTotalAssets';
-import { filterItemsByQuery } from '@utils/filterItemsByQuery';
 
 // Dependencies
 import Decimal from 'decimal.js';
 import { useRouter } from 'expo-router';
-import { useTheme } from 'styled-components';
 import { useForm } from 'react-hook-form';
+import { useTheme } from 'styled-components';
 import { LineChart } from 'react-native-gifted-charts';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
@@ -58,16 +58,16 @@ import {
 } from '@components/InstitutionCard';
 import { Screen } from '@components/Screen';
 import { Gradient } from '@components/Gradient';
+import { SearchBar } from '@components/SearchBar';
 import { FilterButton } from '@components/FilterButton';
 import { ModalView } from '@components/Modals/ModalView';
-import { ModalViewSelection } from '@components/Modals/ModalViewSelection';
 import { AccountListItem } from '@components/AccountListItem';
 import { AddAccountButton } from '@components/AddAccountButton';
 import { SortFilterButton } from '@components/SortFilterButton';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
 import { CreditCardListItem } from '@components/CreditCardListItem';
 import { SkeletonAccountsScreen } from '@components/SkeletonAccountsScreen';
-import { SearchBar } from '@components/SearchBar';
+import { ModalViewSelection } from '@components/Modals/ModalViewSelection';
 
 // Screens
 import { RegisterAccount } from '@screens/RegisterAccount';
@@ -76,8 +76,8 @@ import { ChartPeriodSelect } from '@screens/ChartPeriodSelect';
 // Stores
 import { useUser } from '@stores/userStorage';
 import { useQuotes } from '@stores/quotesStorage';
-import { useSelectedPeriod } from '@stores/selectedPeriodStorage';
 import { useUserConfigs } from '@stores/userConfigsStorage';
+import { useSelectedPeriod } from '@stores/selectedPeriodStorage';
 import { DATABASE_CONFIGS, storageConfig } from '@database/database';
 import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage';
 import { useCurrentInstitutionSelected } from '@stores/currentInstitutionSelectedStorage';
@@ -570,12 +570,6 @@ export function Accounts() {
     }
   }
 
-  function renderEmpty() {
-    return (
-      <ListEmptyComponent text='Nenhuma conta possui transação. Adicione uma transação para visualizar a conta aqui' />
-    );
-  }
-
   function getAccountIcon(type: AccountTypes) {
     switch (type) {
       case 'OTHER':
@@ -716,6 +710,12 @@ export function Accounts() {
           <SkeletonPlaceholder.Item width={80} height={25} />
         </SkeletonPlaceholder.Item>
       </SkeletonPlaceholder>
+    );
+  }
+
+  function renderEmpty() {
+    return (
+      <ListEmptyComponent text='Nenhuma conta possui transação. Adicione uma transação para visualizar a conta aqui' />
     );
   }
 

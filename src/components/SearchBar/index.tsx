@@ -25,8 +25,7 @@ type SearchBarProps = {
   control: Control<any>;
   onClear: () => void;
   // Overrides the container's default horizontal margins on screens whose
-  // container already applies the 16px horizontal padding (Home parity keeps
-  // the bar 16px from the screen edges on every screen).
+  // container already applies the 16px horizontal padding.
   style?: StyleProp<ViewStyle>;
 };
 
