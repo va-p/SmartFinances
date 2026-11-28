@@ -447,35 +447,35 @@ export function Home() {
       <Container>
         <Gradient />
 
+        <Header>
+          <CashFlowContainer>
+            <CashFlowTotal>
+              {!hideAmount ? processedData.currentCashFlow : '•••••'}
+            </CashFlowTotal>
+            <CashFlowDescription>Fluxo de Caixa</CashFlowDescription>
+          </CashFlowContainer>
+
+          <SearchButton
+            onPress={() => {
+              setShowSearchInput((prevState) => {
+                if (prevState) reset();
+                return !prevState;
+              });
+            }}
+          >
+            <MagnifyingGlassIcon size={20} color={theme.colors.primary} />
+          </SearchButton>
+
+          <HideDataButton onPress={() => handleHideData()}>
+            {!hideAmount ? (
+              <EyeSlashIcon size={20} color={theme.colors.primary} />
+            ) : (
+              <EyeIcon size={20} color={theme.colors.primary} />
+            )}
+          </HideDataButton>
+        </Header>
+
         <Animated.View style={[headerStyleAnimation, dynamicStyles.header]}>
-          <Header>
-            <CashFlowContainer>
-              <CashFlowTotal>
-                {!hideAmount ? processedData.currentCashFlow : '•••••'}
-              </CashFlowTotal>
-              <CashFlowDescription>Fluxo de Caixa</CashFlowDescription>
-            </CashFlowContainer>
-
-            <SearchButton
-              onPress={() => {
-                setShowSearchInput((prevState) => {
-                  if (prevState) reset();
-                  return !prevState;
-                });
-              }}
-            >
-              <MagnifyingGlassIcon size={20} color={theme.colors.primary} />
-            </SearchButton>
-
-            <HideDataButton onPress={() => handleHideData()}>
-              {!hideAmount ? (
-                <EyeSlashIcon size={20} color={theme.colors.primary} />
-              ) : (
-                <EyeIcon size={20} color={theme.colors.primary} />
-              )}
-            </HideDataButton>
-          </Header>
-
           <FiltersContainer>
             <FilterButtonGroup>
               <AccountFilterButtonContainer>
@@ -549,7 +549,11 @@ export function Home() {
         </Animated.View>
 
         {showSearchInput && (
-          <SearchBar control={control} onClear={() => reset()} />
+          <SearchBar
+            control={control}
+            onClear={() => reset()}
+            style={{ marginHorizontal: 16 }}
+          />
         )}
 
         <Transactions>
@@ -587,7 +591,9 @@ export function Home() {
             }
             ListEmptyComponent={
               searchQuery.trim() ? (
-                <ListEmptyComponent text={`Nenhuma transação encontrada para "${searchQuery}".`} />
+                <ListEmptyComponent
+                  text={`Nenhuma transação encontrada para "${searchQuery}".`}
+                />
               ) : (
                 () => renderEmpty()
               )
