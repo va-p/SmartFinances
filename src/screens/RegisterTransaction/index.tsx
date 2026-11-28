@@ -1690,7 +1690,12 @@ export function RegisterTransaction({
 
   function getCounterpartButtonTitle(): string {
     if (linkedTransactionSelected) {
-      const linkedAccountName = linkedTransactionSelected.account?.name;
+      const linkedAccountName = linkedTransactionSelected.account.name;
+
+      if (linkedTransactionSelected.account.bankingIntegration?.bankName) {
+        return `Vincular: ${linkedTransactionSelected.description} (${linkedTransactionSelected.account.bankingIntegration?.bankName} • ${linkedAccountName})`;
+      }
+
       return linkedAccountName
         ? `Vincular: ${linkedTransactionSelected.description} (${linkedAccountName})`
         : `Vincular: ${linkedTransactionSelected.description}`;
