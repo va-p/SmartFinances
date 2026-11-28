@@ -53,7 +53,7 @@ function isRealizedMonthTransaction(
   t: TransactionProps,
   now: Date
 ): t is TransactionProps & { created_at: string | Date } {
-  const date = new Date(t.created_at);
+  const date = new Date(t.transaction_date ?? t.created_at);
   if (Number.isNaN(date.getTime())) return false;
   if (date > now) return false;
   return (
