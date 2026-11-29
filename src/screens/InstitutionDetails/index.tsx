@@ -44,10 +44,12 @@ import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
 import { Screen } from '@components/Screen';
 import { Header } from '@components/Header';
 import { Gradient } from '@components/Gradient';
+import { SearchBar } from '@components/SearchBar';
 import { AccountListItem } from '@components/AccountListItem';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
+import { CreditCardListItem } from '@components/CreditCardListItem';
 import { SkeletonAccountsScreen } from '@components/SkeletonAccountsScreen';
-import { SearchBar } from '@components/SearchBar';
+import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
 
 // Stores
 import { useQuotes } from '@stores/quotesStorage';
@@ -56,10 +58,8 @@ import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage
 import { useCurrentInstitutionSelected } from '@stores/currentInstitutionSelectedStorage';
 
 // Interfaces
-import { AccountProps, AccountTypes } from '@interfaces/accounts';
 import { ThemeProps } from '@interfaces/theme';
-import { CreditCardListItem } from '@components/CreditCardListItem';
-import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
+import { AccountProps, AccountTypes } from '@interfaces/accounts';
 
 type SectionKey =
   | 'CHECKING'
