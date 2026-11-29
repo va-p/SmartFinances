@@ -1,8 +1,12 @@
 import React from 'react';
 import { ActivityIndicator, Alert, RefreshControl } from 'react-native';
 
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components/native';
+import { BankIcon } from 'phosphor-react-native/src/icons/Bank';
+import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
+import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
+import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
 
 import lightTheme from '@themes/lightTheme';
 import { AccountSelect } from '@screens/AccountSelect';
@@ -151,6 +155,54 @@ describe('AccountSelect investment cards (ASEL-01..04, ASEL-10)', () => {
     expect(screen.getByText('R$ 950,08')).toBeTruthy();
     expect(screen.queryByTestId('account-select-account-88')).toBeNull();
     expect(screen.queryByTestId('account-select-account-89')).toBeNull();
+  });
+
+  it('uses the icon that matches each account type', () => {
+    const wallet = { ...bank, id: 13, type: 'WALLET' as const };
+    const crypto = {
+      ...bank,
+      id: 14,
+      type: 'CRYPTOCURRENCY_WALLET' as const,
+    };
+    const credit = {
+      ...bank,
+      id: 15,
+      type: 'CREDIT' as const,
+      subtype: 'CREDIT_CARD' as const,
+    };
+    const { screen } = renderSelect([
+      bank,
+      manualInvestment,
+      wallet,
+      crypto,
+      credit,
+    ]);
+
+    expect(
+      within(screen.getByTestId('account-select-account-10')).UNSAFE_getByType(
+        BankIcon
+      )
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId('account-select-account-90')).UNSAFE_getByType(
+        BankIcon
+      )
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId('account-select-account-13')).UNSAFE_getByType(
+        WalletIcon
+      )
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId('account-select-account-14')).UNSAFE_getByType(
+        CurrencyBtcIcon
+      )
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId('account-select-account-15')).UNSAFE_getByType(
+        CreditCardIcon
+      )
+    ).toBeTruthy();
   });
 
   it('expands and collapses all members without selecting, then returns the original account and closes once', () => {
