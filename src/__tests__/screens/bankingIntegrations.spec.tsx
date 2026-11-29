@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components/native';
@@ -34,7 +34,7 @@ jest.mock('@api/api', () => ({
 }));
 
 jest.mock('@hooks/useBottomTabBarHeight', () => ({
-  useBottomTabBarHeight: () => 0,
+  useBottomTabBarHeight: () => 80,
 }));
 
 jest.mock('@stores/benefitsStorage', () => ({
@@ -164,5 +164,22 @@ describe('BankingIntegrations', () => {
       pathname: '/banking-callback',
       params: { itemId: 'item-1', status: 'success' },
     });
+  });
+
+  // FTR-01 — the connection action stays fixed above the navbar while the
+  // list retains enough bottom space to avoid obscured content.
+  it('pins the connect footer above the navbar and preserves list spacing', async () => {
+    const screen = renderWithTheme(<BankingIntegrations />);
+    await screen.findByText(/Nenhuma conta conectada ainda/);
+
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('connect-new-account-footer').props.style
+      )
+    ).toMatchObject({ position: 'absolute', bottom: 48 });
+    expect(
+      screen.getByTestId('connected-accounts-list').props.contentContainerStyle
+    ).toMatchObject({ paddingBottom: 96 });
+    expect(screen.getByTestId('connect-new-account-button')).toBeTruthy();
   });
 });

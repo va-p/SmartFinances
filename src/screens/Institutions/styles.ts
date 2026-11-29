@@ -6,3 +6,13 @@ export const Container = styled.View`
   padding: ${Platform.OS === 'ios' ? '0 16px' : '8px 16px'};
   background-color: ${({ theme }) => theme.colors.background};
 `;
+
+type FooterProps = {
+  bottomTabHeight: number;
+};
+export const Footer = styled.View<FooterProps>`
+  position: absolute;
+  bottom: ${({ bottomTabHeight }) => bottomTabHeight}px;
+  left: 0;
+  right: 0;
+`;
