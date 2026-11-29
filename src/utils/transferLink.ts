@@ -34,13 +34,25 @@ export function shouldShowTransferLink(input: TransferLinkInput): boolean {
   return true;
 }
 
+export function formatAccountLabel(
+  accountName: string | null | undefined,
+  bankName?: string | null
+): string {
+  if (!accountName) return '';
+  return bankName ? `${bankName} • ${accountName}` : accountName;
+}
+
 /**
  * Counterpart display name with the spec fallback (TLINK-05).
  */
 export function resolveTransferLinkTitle(
-  counterpartAccountName: string | null | undefined
+  counterpartAccountName: string | null | undefined,
+  counterpartBankName?: string | null
 ): string {
-  return counterpartAccountName || 'Transferência vinculada';
+  return (
+    formatAccountLabel(counterpartAccountName, counterpartBankName) ||
+    'Transferência vinculada'
+  );
 }
 
 export type CounterpartCandidateInput = {

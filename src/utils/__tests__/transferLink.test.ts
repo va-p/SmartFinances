@@ -1,5 +1,6 @@
 import {
   filterCounterpartTransactions,
+  formatAccountLabel,
   resolveTransferLinkTitle,
   selectCounterpartCandidates,
   shouldShowTransferLink,
@@ -177,7 +178,25 @@ describe('filterCounterpartTransactions (TRC-19)', () => {
   });
 });
 
+describe('formatAccountLabel', () => {
+  it('shows the bank name followed by the account name', () => {
+    expect(formatAccountLabel('Conta corrente', 'Nubank')).toBe(
+      'Nubank • Conta corrente'
+    );
+  });
+
+  it('shows only the account name when the bank is unavailable', () => {
+    expect(formatAccountLabel('Conta corrente')).toBe('Conta corrente');
+  });
+});
+
 describe('resolveTransferLinkTitle', () => {
+  it('shows the counterpart bank and account names when available (TLINK-05)', () => {
+    expect(resolveTransferLinkTitle('Conta corrente', 'Nubank')).toBe(
+      'Nubank • Conta corrente'
+    );
+  });
+
   it('shows the counterpart account name when available (TLINK-05)', () => {
     expect(resolveTransferLinkTitle('Carteira')).toBe('Carteira');
   });

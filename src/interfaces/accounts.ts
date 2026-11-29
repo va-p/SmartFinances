@@ -54,6 +54,5 @@ export interface AccountProps {
   creditData?: CreditDataProps;
   institution?: { id: string; name: string } | null;
   bankingIntegrationId?: string;
-  bankingIntegration?: BankingIntegration;
-  banking_integration?: BankingIntegration | null;
+  bankingIntegration?: BankingIntegration | null;
 }

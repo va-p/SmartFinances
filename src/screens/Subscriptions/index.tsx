@@ -140,7 +140,7 @@ export function Subscriptions() {
   function handleSelectTransaction(transaction: TransactionProps) {
     if (isDesignatingSynced) return;
 
-    if (transaction.account.banking_integration) {
+    if (transaction.account.bankingIntegration) {
       designateSyncedSubscription(transaction.id, {
         onSuccess: () => {
           transactionSelectSheetRef.current?.dismiss();

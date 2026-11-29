@@ -46,6 +46,7 @@ import { useTransferDirection } from '@hooks/useTransferDirection';
 // Utils
 import {
   filterCounterpartTransactions,
+  formatAccountLabel,
   resolveTransferLinkTitle,
   shouldShowTransferLink,
 } from '@utils/transferLink';
@@ -1529,7 +1530,7 @@ export function RegisterTransaction({
       setAccountName(transactionData.account.name);
       setAccountCurrency(transactionData.account.currency);
       setAccountType(transactionData.account.type);
-      setAccountBankingIntegration(transactionData.account.banking_integration);
+      setAccountBankingIntegration(transactionData.account.bankingIntegration);
       const parsedDate = new Date(
         transactionData.transaction_date ?? transactionData.created_at
       );
@@ -1560,7 +1561,7 @@ export function RegisterTransaction({
       // hydration trusts only the transaction's independent recurrence flag.
       const designated = Boolean(transactionData.is_subscription);
       const isSyncedTransaction = Boolean(
-        transactionData.account.banking_integration
+        transactionData.account.bankingIntegration
       );
       const recurring = resolveRecurrenceHydration(
         {
@@ -1667,11 +1668,11 @@ export function RegisterTransaction({
   }
 
   function getSecondAccountButtonText(): string {
-    if (accountDestinationBankName && accountDestinationSelected?.name)
-      return `${accountDestinationBankName} • ${accountDestinationSelected?.name}`;
-
-    if (accountDestinationSelected?.name)
-      return accountDestinationSelected?.name;
+    const accountDestinationLabel = formatAccountLabel(
+      accountDestinationSelected?.name,
+      accountDestinationBankName
+    );
+    if (accountDestinationLabel) return accountDestinationLabel;
 
     // TRC-11: conversion shows the mode label; an unlinked transfer leg
     // shows the single-leg state. Linked legs always have a pick above.
@@ -1688,14 +1689,13 @@ export function RegisterTransaction({
 
   function getCounterpartButtonTitle(): string {
     if (linkedTransactionSelected) {
-      const linkedAccountName = linkedTransactionSelected.account.name;
+      const linkedAccountLabel = formatAccountLabel(
+        linkedTransactionSelected.account.name,
+        linkedTransactionSelected.account.bankingIntegration?.bankName
+      );
 
-      if (linkedTransactionSelected.account.bankingIntegration?.bankName) {
-        return `Vincular: ${linkedTransactionSelected.description} (${linkedTransactionSelected.account.bankingIntegration?.bankName} • ${linkedAccountName})`;
-      }
-
-      return linkedAccountName
-        ? `Vincular: ${linkedTransactionSelected.description} (${linkedAccountName})`
+      return linkedAccountLabel
+        ? `Vincular: ${linkedTransactionSelected.description} (${linkedAccountLabel})`
         : `Vincular: ${linkedTransactionSelected.description}`;
     }
     return getSecondAccountButtonText();
@@ -2043,7 +2043,9 @@ export function RegisterTransaction({
             }) && (
               <SelectButton
                 title={resolveTransferLinkTitle(
-                  transactionData?.related_transaction?.account?.name
+                  transactionData?.related_transaction?.account?.name,
+                  transactionData?.related_transaction?.account
+                    ?.bankingIntegration?.bankName
                 )}
                 subTitle='Toque para ver a contraparte desta transferência'
                 icon={
@@ -2166,7 +2168,7 @@ export function RegisterTransaction({
               type: accountType || 'BANK',
               balance: 0,
               initialAmount: accountInitialAmount,
-              banking_integration: accountBankingIntegration
+              bankingIntegration: accountBankingIntegration
             }}
             setAccount={(account: AccountProps) => {
               setAccountID(String(account.id));
@@ -2175,7 +2177,7 @@ export function RegisterTransaction({
               setAccountType(account.type);
               setCurrencySelected(account.currency);
               setAccountInitialAmount(account.initialAmount ?? 0);
-              setAccountBankingIntegration(account.banking_integration);
+              setAccountBankingIntegration(account.bankingIntegration);
               // A-03: the account selector also sets the selected currency to
               // the account's — the pair collapses to same-currency
               setValue(

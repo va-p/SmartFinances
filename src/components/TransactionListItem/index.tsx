@@ -105,10 +105,10 @@ function TransactionListItem({
                 </CategoryAndAccountSeparator>
 
                 <BankNameAndAccountGroup>
-                  {data.account?.banking_integration?.bankName && (
+                  {data.account?.bankingIntegration?.bankName && (
                     <>
                       <BankName>
-                        {data.account.banking_integration.bankName}
+                        {data.account.bankingIntegration.bankName}
                       </BankName>
 
                       <CategoryAndAccountSeparator>

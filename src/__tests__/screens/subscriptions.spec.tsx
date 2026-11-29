@@ -171,7 +171,7 @@ const makeSyncedTransaction = (id: number, type: TransactionTypeProps) => {
     ...transaction,
     account: {
       ...transaction.account,
-      banking_integration: {
+      bankingIntegration: {
         id: 1,
         createdAt: 0,
         userId: 1,

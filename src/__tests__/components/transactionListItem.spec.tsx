@@ -49,6 +49,34 @@ const renderItem = (data: TransactionProps) =>
     </ThemeProvider>
   );
 
+describe('TransactionListItem account DTO', () => {
+  it('shows the bank name from canonical bankingIntegration', () => {
+    const base = makeTransaction();
+    const screen = renderItem(
+      makeTransaction({
+        account: {
+          ...base.account,
+          bankingIntegration: {
+            id: 7,
+            createdAt: 0,
+            userId: 1,
+            provider: 'OPENI',
+            providerIntegrationId: 'provider-1',
+            lastSyncDate: '2026-10-01T12:00:00.000Z',
+            status: 'SYNCED',
+            connectorId: 'connector-1',
+            bankName: 'Nubank',
+            access_status: 'ACTIVE',
+          },
+        },
+      })
+    );
+
+    expect(screen.getByText('Nubank')).toBeTruthy();
+    expect(screen.getByText('Conta corrente')).toBeTruthy();
+  });
+});
+
 describe('TransactionListItem with unlinked transfer legs (TRC-11)', () => {
   // The row must never touch link data: a null link renders the same row
   // as a linked leg. An unguarded `related_transaction.account` access

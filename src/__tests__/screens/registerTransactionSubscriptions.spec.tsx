@@ -286,7 +286,7 @@ const mockSyncedAccount = {
   type: 'BANK' as const,
   balance: 0,
   initialAmount: 0,
-  banking_integration: integration,
+  bankingIntegration: integration,
 };
 
 const makeTransaction = (
@@ -304,7 +304,7 @@ const makeTransaction = (
   type: 'DEBIT',
   account: {
     ...mockSyncedAccount,
-    banking_integration: null,
+    bankingIntegration: null,
   },
   category: {
     id: 'cat-1',
