@@ -96,6 +96,8 @@ import { useAccountDetailQuery } from '@hooks/useAcccountDetailQuery';
 import { useAccountsQuery } from '@hooks/useAccountsQuery';
 import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage';
 
+const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
+
 const isAndroid = Platform.OS === 'android';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const PERIOD_RULER_LIST_COLUMN_WIDTH = (SCREEN_WIDTH - 32) / 6;
@@ -141,8 +143,6 @@ export function Account() {
     height: interpolate(scrollY.value, [0, 340], [230, 0], Extrapolation.CLAMP),
     opacity: interpolate(scrollY.value, [0, 310], [1, 0], Extrapolation.CLAMP),
   }));
-  // Animated section list
-  const AnimatedSectionList = Animated.createAnimatedComponent(SectionList);
   // Animated button register transaction
   const registerTransactionButtonPositionX = useSharedValue(0);
   const registerTransactionButtonPositionY = useSharedValue(0);

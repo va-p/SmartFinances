@@ -47,6 +47,8 @@ import { useSelectedPeriod } from '@stores/selectedPeriodStorage';
 import { useUserConfigs } from '@stores/userConfigsStorage';
 import { useQuotes } from '@stores/quotesStorage';
 
+const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
+
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const PERIOD_RULER_LIST_COLUMN_WIDTH = (SCREEN_WIDTH - 32) / 6;
 
@@ -55,7 +57,6 @@ function RowSeparator() {
 }
 
 export function TransactionsByCategory({ navigation }: any) {
-  const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
   const bottomTabBarHeight = useBottomTabBarHeight();
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const [showSearchInput, setShowSearchInput] = useState(false);
