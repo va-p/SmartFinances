@@ -6,9 +6,9 @@ Seletores de conta exibem apenas o nome, o que torna posições de investimento 
 
 ## Goals
 
-- [ ] Exibir saldo, moeda e agrupamento de investimentos nos seletores de origem, destino e contas vinculadas a metas.
-- [ ] Permitir expandir um grupo e selecionar qualquer conta membro sem alterar os dados enviados ao formulário.
-- [ ] Reutilizar `AccountSelect` nos três fluxos e eliminar `AccountDestinationSelect`.
+- [x] Exibir saldo, moeda e agrupamento de investimentos nos seletores de origem, destino e contas vinculadas a metas.
+- [x] Permitir expandir um grupo e selecionar qualquer conta membro sem alterar os dados enviados ao formulário.
+- [x] Reutilizar `AccountSelect` nos três fluxos e eliminar `AccountDestinationSelect`.
 
 ## Out of Scope
 
@@ -108,7 +108,7 @@ Seletores de conta exibem apenas o nome, o que torna posições de investimento 
 | ASEL-02 | P1: cabeçalho agrupado com total e quantidade | Execute | Verified |
 | ASEL-03 | P1: expansão e seleção do objeto original | Execute | Verified |
 | ASEL-04 | P1: privacidade de valores | Execute | Verified |
-| ASEL-05 | P1: seleção múltipla em metas | Execute | Implementing |
+| ASEL-05 | P1: seleção múltipla em metas | Execute | Verified |
 | ASEL-06 | P1: filtros de contas virtuais e ocultas | Execute | Verified |
 | ASEL-07 | P1: consolidação de origem e destino | Execute | Verified |
 | ASEL-08 | P1: remoção da tela duplicada | Execute | Verified |
@@ -121,7 +121,7 @@ Seletores de conta exibem apenas o nome, o que torna posições de investimento 
 
 ## Success Criteria
 
-- [ ] Nenhum dos três fluxos usa `ListItem` para contas simples ou posições de investimento.
-- [ ] Grupos usam `InvestmentGroupListItem` e o mesmo `groupInvestments` de `InstitutionDetails`.
-- [ ] Não existe importação ativa de `@screens/AccountDestinationSelect`.
-- [ ] Testes novos e relacionados passam sem alterar os 13 testes que já falhavam na baseline de 633 testes.
+- [x] Nenhum dos três fluxos usa `ListItem` para contas simples ou posições de investimento.
+- [x] Grupos usam `InvestmentGroupListItem` e o mesmo `groupInvestments` de `InstitutionDetails`.
+- [x] Não existe importação ativa de `@screens/AccountDestinationSelect`.
+- [x] Testes novos e relacionados passam sem alterar os 13 testes que já falhavam na baseline de 633 testes.
