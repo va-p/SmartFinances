@@ -14,8 +14,15 @@ export function useSyncTransactions() {
   return useMutation({
     mutationFn: syncAndFetchTransactions,
 
-    onSuccess: () => {
+    onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+
+      if (response.data.status === 'UPDATING') {
+        Alert.alert(
+          'Atualização em andamento',
+          'Suas contas estão sendo sincronizadas em segundo plano. Avisaremos quando novas transações estiverem disponíveis.'
+        );
+      }
     },
 
     onError: () => {
