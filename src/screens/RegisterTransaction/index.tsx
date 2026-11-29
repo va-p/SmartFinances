@@ -129,7 +129,6 @@ import { TransactionSelect } from '@screens/TransactionSelect';
 import { CategorySelect } from '@screens/CategorySelect';
 import { CurrencySelect } from '@screens/CurrencySelect';
 import { RecurrenceSelect } from '@screens/RecurrenceSelect';
-import { AccountDestinationSelect } from '@screens/AccountDestinationSelect';
 
 // Storages
 import { useUser } from '@stores/userStorage';
@@ -739,7 +738,6 @@ export function RegisterTransaction({
   function handleSelectCounterpartAccount(account: AccountProps) {
     setAccountDestinationSelected(account);
     setLinkedTransactionSelected(null);
-    handleCloseSelectAccountDestinationModal();
   }
 
   // TRC-14/TRC-15: picking a transaction clears a previously picked account.
@@ -2196,8 +2194,8 @@ export function RegisterTransaction({
           snapPoints={['75%']}
           onClose={() => handleCloseSelectAccountDestinationModal()}
         >
-          <AccountDestinationSelect
-            accountDestination={
+          <AccountSelect
+            account={
               accountDestinationSelected || {
                 id: 0,
                 name: '',
@@ -2212,7 +2210,7 @@ export function RegisterTransaction({
                 initialAmount: 0,
               }
             }
-            setAccountDestination={(account: AccountProps) => {
+            setAccount={(account: AccountProps) => {
               handleSelectCounterpartAccount(account);
               // A-03: a new destination re-resolves the single converting leg
               setValue(
@@ -2224,7 +2222,7 @@ export function RegisterTransaction({
                 )
               );
             }}
-            closeSelectAccountDestination={() =>
+            closeSelectAccount={() =>
               handleCloseSelectAccountDestinationModal()
             }
           />

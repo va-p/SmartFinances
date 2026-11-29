@@ -110,8 +110,8 @@ Seletores de conta exibem apenas o nome, o que torna posições de investimento 
 | ASEL-04 | P1: privacidade de valores | Execute | Verified |
 | ASEL-05 | P1: seleção múltipla em metas | Execute | Implementing |
 | ASEL-06 | P1: filtros de contas virtuais e ocultas | Execute | Verified |
-| ASEL-07 | P1: consolidação de origem e destino | Execute | Pending |
-| ASEL-08 | P1: remoção da tela duplicada | Execute | Pending |
+| ASEL-07 | P1: consolidação de origem e destino | Execute | Verified |
+| ASEL-08 | P1: remoção da tela duplicada | Execute | Verified |
 | ASEL-09 | P1: erro, loading, vazio e refresh | Execute | Verified |
 | ASEL-10 | P1: instituição, manual, moedas e mais de três membros | Execute | Verified |
 
