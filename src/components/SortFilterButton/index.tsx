@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * Funnel button that opens the account sorting bottom sheet. Shared by the
- * Accounts and AccountsList screens; persistence of the selected option is
+ * Accounts and ManualAccountsList screens; persistence of the selected option is
  * the parent's responsibility.
  */
 export function SortFilterButton({ selectedOption, onSelect }: Props) {
