@@ -12,7 +12,9 @@ import { TransactionProps } from '@interfaces/transactions';
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 const mockUpdateTransaction = jest.fn();
 const mockRecurrenceModal = { present: jest.fn(), dismiss: jest.fn() };
+const mockAccountModal = { present: jest.fn(), dismiss: jest.fn() };
 const mockAccountDestinationModal = { present: jest.fn(), dismiss: jest.fn() };
+let mockAccountSelectProps: any[] = [];
 let mockTransactionData: TransactionProps | undefined;
 let mockRecurrenceSelectProps: any;
 let mockAccountState: any;
@@ -219,19 +221,23 @@ jest.mock('@screens/AccountSelect', () => {
   const React = require('react');
   const { TouchableOpacity } = require('react-native');
   return {
-    AccountSelect: ({ account, setAccount, closeSelectAccount }: any) => (
-      <TouchableOpacity
-        testID={
-          account.name === ''
-            ? 'select-destination-account'
-            : 'select-synced-account'
-        }
-        onPress={() => {
-          setAccount(mockSyncedAccount);
-          closeSelectAccount();
-        }}
-      />
-    ),
+    AccountSelect: (props: any) => {
+      mockAccountSelectProps.push(props);
+      const { account, setAccount, closeSelectAccount } = props;
+      return (
+        <TouchableOpacity
+          testID={
+            account.name === ''
+              ? 'select-destination-account'
+              : 'select-synced-account'
+          }
+          onPress={() => {
+            setAccount(mockSyncedAccount);
+            closeSelectAccount();
+          }}
+        />
+      );
+    },
   };
 });
 jest.mock('@components/Modals/ModalViewSelection', () => {
@@ -242,6 +248,9 @@ jest.mock('@components/Modals/ModalViewSelection', () => {
       let methods = { present: jest.fn(), dismiss: jest.fn() };
       if (title === 'Recorrência') {
         methods = mockRecurrenceModal;
+      }
+      if (title === 'Selecione a conta') {
+        methods = mockAccountModal;
       }
       if (title === 'Selecione a conta de destino') {
         methods = mockAccountDestinationModal;
@@ -337,6 +346,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockTransactionData = undefined;
   mockRecurrenceSelectProps = undefined;
+  mockAccountSelectProps = [];
   mockAccountState = {
     accountId: null,
     accountName: null,
@@ -450,7 +460,13 @@ describe('RegisterTransaction synced subscription editing (SSI-02/SSI-03/SSI-09)
 
     fireEvent.press(screen.getByTestId('select-destination-account'));
 
+    expect(
+      mockAccountSelectProps.some(
+        ({ account }) => account === mockSyncedAccount
+      )
+    ).toBe(true);
     expect(mockAccountDestinationModal.dismiss).toHaveBeenCalledTimes(1);
+    expect(mockAccountModal.dismiss).not.toHaveBeenCalled();
   });
 
   it('uses synced account selection on the next subscription toggle', async () => {
@@ -459,9 +475,13 @@ describe('RegisterTransaction synced subscription editing (SSI-02/SSI-03/SSI-09)
     fireEvent.press(screen.getByTestId('select-synced-account'));
     fireEvent.press(screen.getByTestId('toggle-Assinatura'));
 
+    expect(mockAccountState.accountId).toBe('1');
+    expect(mockAccountState.accountName).toBe('Conta sincronizada');
     expect(mockAccountState.accountBankingIntegration).toEqual(integration);
     expect(toggleValue(screen, 'Assinatura')).toBe('true');
     expect(toggleValue(screen, 'Recorrente')).toBe('false');
+    expect(mockAccountModal.dismiss).toHaveBeenCalledTimes(1);
+    expect(mockAccountDestinationModal.dismiss).not.toHaveBeenCalled();
     expect(mockRecurrenceModal.present).not.toHaveBeenCalled();
   });
 
