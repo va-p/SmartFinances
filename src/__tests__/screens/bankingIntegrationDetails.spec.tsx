@@ -13,6 +13,7 @@ import api from '@api/api';
 
 const mockAccountModal = { present: jest.fn(), dismiss: jest.fn() };
 const mockInvalidateQueries = jest.fn();
+let mockReceivedAccountId: unknown;
 
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 // jest.mock factories cannot close over module scope, so they require()
@@ -75,14 +76,16 @@ jest.mock('@components/Modals/ModalView', () => {
 jest.mock('@screens/RegisterAccount', () => {
   const { Text, TouchableOpacity, View } = require('react-native');
   return {
-    RegisterAccount: ({ id, closeAccount }: any) => (
-      <View>
-        <Text>{`selected-account-id:${id ?? ''}`}</Text>
-        <TouchableOpacity onPress={closeAccount}>
-          <Text>complete-account-edit</Text>
-        </TouchableOpacity>
-      </View>
-    ),
+    RegisterAccount: ({ id, closeAccount }: any) => {
+      mockReceivedAccountId = id;
+      return (
+        <View>
+          <TouchableOpacity onPress={closeAccount}>
+            <Text>complete-account-edit</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    },
   };
 });
 
@@ -130,6 +133,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockDeleteMutation.mockReturnValue({ mutate: jest.fn() });
   mockInvalidateQueries.mockResolvedValue(undefined);
+  mockReceivedAccountId = undefined;
   useCurrentAccountSelected.setState({ accountId: null });
 });
 
@@ -238,7 +242,7 @@ describe('BankingIntegrationDetails', () => {
     expect(mockAccountModal.present).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Editar Conta')).toBeTruthy();
     expect(screen.getByText('secondary')).toBeTruthy();
-    expect(screen.getByText('selected-account-id:10')).toBeTruthy();
+    expect(mockReceivedAccountId).toBe('10');
   });
 
   // MAC-02 — the post-edit close refreshes the integration that owns the list.
