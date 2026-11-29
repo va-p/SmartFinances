@@ -51,7 +51,7 @@ export const SectionTitle = styled.Text`
   margin-bottom: 8px;
 `;
 
-export const AccountRow = styled.View`
+export const AccountRow = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;

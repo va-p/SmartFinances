@@ -1,13 +1,18 @@
 import React from 'react';
 import { Alert } from 'react-native';
 
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components/native';
 
 import lightTheme from '@themes/lightTheme';
 import { BankingIntegrationDetails } from '@screens/BankingIntegrationDetails';
 import { useBankingIntegrationDetailQuery } from '@hooks/useBankingIntegrationDetailQuery';
 import { useDeleteBankingIntegrationMutation } from '@hooks/useBankingIntegrationMutations';
+import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage';
+import api from '@api/api';
+
+const mockAccountModal = { present: jest.fn(), dismiss: jest.fn() };
+const mockInvalidateQueries = jest.fn();
 
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 // jest.mock factories cannot close over module scope, so they require()
@@ -24,14 +29,62 @@ jest.mock('@hooks/useOpeniConnect', () => ({
   openConnectSession: jest.fn(),
 }));
 
+jest.mock('@hooks/useBottomTabBarHeight', () => ({
+  useBottomTabBarHeight: () => 0,
+}));
+
 jest.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ invalidateQueries: jest.fn() }),
+  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
 }));
 
 jest.mock('@api/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
 }));
+
+jest.mock('@components/Modals/ModalView', () => {
+  const React = require('react');
+  const { Text, TouchableOpacity, View } = require('react-native');
+  return {
+    ModalView: ({
+      bottomSheetRef,
+      children,
+      closeModal,
+      deleteChildren,
+      title,
+      type,
+    }: any) => {
+      React.useImperativeHandle(bottomSheetRef, () => mockAccountModal);
+      return (
+        <View>
+          <Text>{title}</Text>
+          <Text>{type}</Text>
+          <TouchableOpacity onPress={deleteChildren}>
+            <Text>delete-connected-account</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={closeModal}>
+            <Text>dismiss-connected-account</Text>
+          </TouchableOpacity>
+          {children}
+        </View>
+      );
+    },
+  };
+});
+
+jest.mock('@screens/RegisterAccount', () => {
+  const { Text, TouchableOpacity, View } = require('react-native');
+  return {
+    RegisterAccount: ({ id, closeAccount }: any) => (
+      <View>
+        <Text>{`selected-account-id:${id ?? ''}`}</Text>
+        <TouchableOpacity onPress={closeAccount}>
+          <Text>complete-account-edit</Text>
+        </TouchableOpacity>
+      </View>
+    ),
+  };
+});
 
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
@@ -43,6 +96,7 @@ jest.mock('expo-router', () => ({
 
 const mockDetailQuery = useBankingIntegrationDetailQuery as jest.Mock;
 const mockDeleteMutation = useDeleteBankingIntegrationMutation as jest.Mock;
+const mockDeleteAccount = api.delete as jest.Mock;
 
 const integrationData = {
   id: 28,
@@ -75,6 +129,8 @@ const renderWithTheme = (ui: React.ReactElement) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockDeleteMutation.mockReturnValue({ mutate: jest.fn() });
+  mockInvalidateQueries.mockResolvedValue(undefined);
+  useCurrentAccountSelected.setState({ accountId: null });
 });
 
 describe('BankingIntegrationDetails', () => {
@@ -164,6 +220,81 @@ describe('BankingIntegrationDetails', () => {
     }>;
     buttons.find((b) => b.text === 'Cancelar');
     expect(mutate).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  // MAC-02 — pressing a connected account opens the existing edit modal with
+  // the account's string ID.
+  it('opens the edit account modal for the pressed connected account', () => {
+    mockDetailQuery.mockReturnValue({
+      data: integrationData,
+      isLoading: false,
+      error: null,
+    });
+
+    const screen = renderWithTheme(<BankingIntegrationDetails />);
+    fireEvent.press(screen.getByTestId('connected-account-10'));
+
+    expect(mockAccountModal.present).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Editar Conta')).toBeTruthy();
+    expect(screen.getByText('secondary')).toBeTruthy();
+    expect(screen.getByText('selected-account-id:10')).toBeTruthy();
+  });
+
+  // MAC-02 — the post-edit close refreshes the integration that owns the list.
+  it('refreshes integration details and dismisses the modal after editing', async () => {
+    mockDetailQuery.mockReturnValue({
+      data: integrationData,
+      isLoading: false,
+      error: null,
+    });
+
+    const screen = renderWithTheme(<BankingIntegrationDetails />);
+    fireEvent.press(screen.getByTestId('connected-account-10'));
+    fireEvent.press(screen.getByText('complete-account-edit'));
+
+    await waitFor(() => {
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['bankingIntegration', '28'],
+      });
+      expect(mockAccountModal.dismiss).toHaveBeenCalledTimes(1);
+    });
+    expect(useCurrentAccountSelected.getState().accountId).toBe('');
+  });
+
+  // MAC-02 — deletion uses the same refresh and close path as editing.
+  it('refreshes integration details and dismisses the modal after deletion', async () => {
+    mockDetailQuery.mockReturnValue({
+      data: integrationData,
+      isLoading: false,
+      error: null,
+    });
+    mockDeleteAccount.mockResolvedValue({ status: 200 });
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+
+    const screen = renderWithTheme(<BankingIntegrationDetails />);
+    fireEvent.press(screen.getByTestId('connected-account-10'));
+    fireEvent.press(screen.getByText('delete-connected-account'));
+
+    const confirmation = alertSpy.mock.calls.find(
+      ([title]) => title === 'Exclusão de conta'
+    );
+    const buttons = confirmation?.[2] as Array<{
+      text: string;
+      onPress?: () => Promise<void>;
+    }>;
+    await buttons.find((button) => button.text === 'Sim, excluir a conta')?.onPress?.();
+
+    expect(mockDeleteAccount).toHaveBeenCalledWith('account/delete', {
+      params: { account_id: '10' },
+    });
+    await waitFor(() => {
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['bankingIntegration', '28'],
+      });
+      expect(mockAccountModal.dismiss).toHaveBeenCalledTimes(1);
+    });
+    expect(useCurrentAccountSelected.getState().accountId).toBe('');
     alertSpy.mockRestore();
   });
 });

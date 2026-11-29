@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Alert, FlatList, View } from 'react-native';
 import {
   AccountName,
@@ -13,6 +13,10 @@ import {
   AccountRowBalance,
   EmptyAccountsText,
 } from './styles';
+
+// Dependencies
+import axios from 'axios';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 // Hooks
 import { useBankingIntegrationDetailQuery } from '@hooks/useBankingIntegrationDetailQuery';
@@ -29,8 +33,13 @@ import { Header } from '@components/Header';
 import { Button } from '@components/Button';
 import { Gradient } from '@components/Gradient';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
+import { ModalView } from '@components/Modals/ModalView';
 
 import { SkeletonAccountsScreen } from '@components/SkeletonAccountsScreen';
+
+import { RegisterAccount } from '@screens/RegisterAccount';
+
+import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage';
 
 import api from '@api/api';
 import { useBottomTabBarHeight } from '@hooks/useBottomTabBarHeight';
@@ -58,6 +67,9 @@ function accountTypeLabel(type?: string | null, subtype?: string | null) {
 
 export function BankingIntegrationDetails() {
   const bottomTabBarHeight = useBottomTabBarHeight();
+  const editAccountBottomSheetRef = useRef<BottomSheetModal>(null);
+  const accountID = useCurrentAccountSelected((state) => state.accountId);
+  const setAccountId = useCurrentAccountSelected((state) => state.setAccountId);
   const {
     bankingIntegrationID,
   }: {
@@ -82,10 +94,67 @@ export function BankingIntegrationDetails() {
     [bankingIntegration]
   );
 
-  async function refreshDetails() {
+  const refreshDetails = useCallback(async () => {
     await queryClient.invalidateQueries({
       queryKey: ['bankingIntegration', bankingIntegrationID],
     });
+  }, [bankingIntegrationID, queryClient]);
+
+  function handleOpenAccount(id: number) {
+    setAccountId(String(id));
+    editAccountBottomSheetRef.current?.present();
+  }
+
+  const handleCloseRegisterAccountModal = useCallback(() => {
+    editAccountBottomSheetRef.current?.dismiss();
+  }, []);
+
+  const handleCloseEditAccount = useCallback(async () => {
+    try {
+      await refreshDetails();
+    } finally {
+      setAccountId('');
+      editAccountBottomSheetRef.current?.dismiss();
+    }
+  }, [refreshDetails, setAccountId]);
+
+  async function handleDeleteAccount(id: string | null) {
+    try {
+      const { status } = await api.delete('account/delete', {
+        params: { account_id: id },
+      });
+      if (status === 200) {
+        Alert.alert('Exclusão de Conta', 'Conta excluída com sucesso!');
+        await handleCloseEditAccount();
+      }
+    } catch (deleteError) {
+      if (axios.isAxiosError(deleteError)) {
+        const responseData = deleteError.response?.data as
+          | { message?: string }
+          | undefined;
+        Alert.alert('Exclusão de Conta', responseData?.message, [
+          { text: 'Tentar novamente' },
+          {
+            text: 'Voltar para a tela anterior',
+            onPress: handleCloseEditAccount,
+          },
+        ]);
+      }
+    }
+  }
+
+  function handleClickDeleteAccount() {
+    Alert.alert(
+      'Exclusão de conta',
+      'ATENÇÃO! Todas as transações desta conta também serão excluídas. Tem certeza que deseja excluir a conta?',
+      [
+        { text: 'Não, cancelar a exclusão' },
+        {
+          text: 'Sim, excluir a conta',
+          onPress: () => handleDeleteAccount(accountID),
+        },
+      ]
+    );
   }
 
   /**
@@ -220,7 +289,12 @@ export function BankingIntegrationDetails() {
               data={accounts}
               keyExtractor={(item) => String(item.id)}
               renderItem={({ item }: any) => (
-                <AccountRow key={item.id}>
+                <AccountRow
+                  key={item.id}
+                  testID={`connected-account-${item.id}`}
+                  accessibilityRole='button'
+                  onPress={() => handleOpenAccount(item.id)}
+                >
                   <AccountRowMain>
                     <AccountRowName>{item.name}</AccountRowName>
                     <AccountRowMeta>
@@ -249,6 +323,22 @@ export function BankingIntegrationDetails() {
             <Button.Text text={updating ? 'Abrindo...' : 'Atualizar conexão'} />
           </Button.Root>
         </Footer>
+
+        <ModalView
+          type='secondary'
+          title='Editar Conta'
+          bottomSheetRef={editAccountBottomSheetRef}
+          snapPoints={['50%', '75%']}
+          closeModal={handleCloseRegisterAccountModal}
+          deleteChildren={accountID ? handleClickDeleteAccount : undefined}
+        >
+          {accountID && (
+            <RegisterAccount
+              id={accountID}
+              closeAccount={handleCloseEditAccount}
+            />
+          )}
+        </ModalView>
       </Container>
     </Screen>
   );

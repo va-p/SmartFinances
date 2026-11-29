@@ -81,7 +81,7 @@ The manual-account management screen currently mixes manually created accounts w
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | MAC-01 | P1: Manual-only account management | Execute | Verified |
-| MAC-02 | P1: Connected account details | Execute | Pending |
+| MAC-02 | P1: Connected account details | Execute | Verified |
 
 **Coverage:** 2 total, 2 mapped to inline execution steps, 0 unmapped.
 
@@ -90,6 +90,6 @@ The manual-account management screen currently mixes manually created accounts w
 ## Success Criteria
 
 - [x] Jest proves integrated accounts are excluded and manual accounts with institutions remain visible.
-- [ ] Jest proves pressing a connected account opens the edit modal with the correct string ID.
-- [ ] Jest proves the integration-detail query is invalidated after the modal's mutation-close flow.
-- [ ] Targeted tests, TypeScript diagnostics, and lint pass for the changed files.
+- [x] Jest proves pressing a connected account opens the edit modal with the correct string ID.
+- [x] Jest proves the integration-detail query is invalidated after the modal's mutation-close flow.
+- [x] Targeted tests, TypeScript diagnostics, and lint pass for the changed files.
