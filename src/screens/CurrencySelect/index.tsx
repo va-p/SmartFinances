@@ -7,10 +7,13 @@ import { useCurrenciesStore } from '@stores/currenciesStore';
 import { ListItem } from '@components/ListItem';
 import { ListSeparator } from '@components/ListSeparator';
 
-import { CurrencyProps } from '@interfaces/currencies';
+import {
+  CurrencyProps,
+  TransactionCurrencyProps,
+} from '@interfaces/currencies';
 
 type Props = {
-  currency: CurrencyProps;
+  currency: TransactionCurrencyProps;
   setCurrency: (currency: CurrencyProps) => void;
   closeSelectCurrency: () => void;
   // Optional list override: the base-currency sheet passes the
@@ -40,7 +43,7 @@ export function CurrencySelect({
         renderItem={({ item }) => (
           <ListItem
             data={item}
-            isActive={currency.id === item.id}
+            isActive={currency.id === item.id && currency.code === item.code}
             onPress={() => handleCurrencySelect(item)}
           />
         )}
