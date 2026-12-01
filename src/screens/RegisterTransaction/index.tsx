@@ -148,7 +148,7 @@ import { ThemeProps } from '@interfaces/theme';
 import { TransactionProps } from '@interfaces/transactions';
 import { AccountProps } from '@interfaces/accounts';
 import { CategoryProps } from '@interfaces/categories';
-import { CurrencyProps } from '@interfaces/currencies';
+import { CurrencyProps, TransactionCurrencyProps } from '@interfaces/currencies';
 
 // Form
 import { FormData, schema } from './schema';
@@ -212,12 +212,13 @@ export function RegisterTransaction({
     isDarkMode && categorySelected.id === ''
       ? theme.colors.textLight
       : theme.colors.text;
-  const [currencySelected, setCurrencySelected] = useState({
-    id: 1,
-    name: 'Real Brasileiro',
-    code: 'BRL',
-    symbol: 'R$',
-  } as CurrencyProps);
+  const [currencySelected, setCurrencySelected] =
+    useState<TransactionCurrencyProps>({
+      id: 1,
+      name: 'Real Brasileiro',
+      code: 'BRL',
+      symbol: 'R$',
+    });
   const {
     accountId: accountID,
     accountName,
@@ -1137,6 +1138,7 @@ export function RegisterTransaction({
       // FX-11: the applied rate rides along whenever conversion applies
       exchange_rate: conversionApplies ? appliedRate : null,
       currency_id: currencySelected.id,
+      currency_code: currencySelected.code,
       currency: currencySelected,
       type: transactionType,
       account_id: accountID,
@@ -1302,6 +1304,7 @@ export function RegisterTransaction({
       // FX-11: the applied rate rides along whenever conversion applies
       exchange_rate: conversionApplies ? appliedRate : null,
       currency_id: currencySelected.id,
+      currency_code: currencySelected.code,
       currency: currencySelected,
       type: transactionType,
       account_id: accountID,

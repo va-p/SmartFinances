@@ -10,6 +10,7 @@ import { useTransactionDetailQuery } from '@hooks/useTransactionDetailQuery';
 import { TransactionProps } from '@interfaces/transactions';
 
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
+const mockCreateTransaction = jest.fn();
 const mockUpdateTransaction = jest.fn();
 const mockRecurrenceModal = { present: jest.fn(), dismiss: jest.fn() };
 const mockAccountModal = { present: jest.fn(), dismiss: jest.fn() };
@@ -21,7 +22,10 @@ let mockAccountState: any;
 const mockEmptyTransactions: TransactionProps[] = [];
 
 jest.mock('@hooks/useTransactionMutations', () => ({
-  useCreateTransactionMutation: () => ({ mutate: jest.fn(), isPending: false }),
+  useCreateTransactionMutation: () => ({
+    mutate: mockCreateTransaction,
+    isPending: false,
+  }),
   useUpdateTransactionMutation: () => ({
     mutate: mockUpdateTransaction,
     isPending: false,
@@ -153,7 +157,11 @@ jest.mock('@components/Form/ControlledInputValue', () => {
         control={control}
         name={name}
         render={({ field: { onChange, value } }) => (
-          <TextInput onChangeText={onChange} value={value} />
+          <TextInput
+            testID={`input-${name}`}
+            onChangeText={onChange}
+            value={value}
+          />
         )}
       />
     ),
@@ -169,7 +177,11 @@ jest.mock('@components/Form/ControlledInputWithIcon', () => {
         control={control}
         name={name}
         render={({ field: { onChange, value } }) => (
-          <TextInput onChangeText={onChange} value={value} />
+          <TextInput
+            testID={`input-${name}`}
+            onChangeText={onChange}
+            value={value}
+          />
         )}
       />
     ),
@@ -177,7 +189,15 @@ jest.mock('@components/Form/ControlledInputWithIcon', () => {
 });
 jest.mock(
   '@screens/RegisterTransaction/components/CurrencySelectButton',
-  () => ({ CurrencySelectButton: () => null })
+  () => {
+    const React = require('react');
+    const { Text } = require('react-native');
+    return {
+      CurrencySelectButton: ({ title }: any) => (
+        <Text testID={`currency-button-${title}`}>{title}</Text>
+      ),
+    };
+  }
 );
 jest.mock(
   '@screens/RegisterTransaction/components/CategorySelectButton',
@@ -191,7 +211,26 @@ jest.mock(
   '@screens/RegisterTransaction/components/TagListItemRegisterTransaction',
   () => ({ TagListItemRegisterTransaction: () => null })
 );
-jest.mock('@screens/CategorySelect', () => ({ CategorySelect: () => null }));
+jest.mock('@screens/CategorySelect', () => {
+  const React = require('react');
+  const { TouchableOpacity } = require('react-native');
+  return {
+    CategorySelect: ({ setCategory, closeSelectCategory }: any) => (
+      <TouchableOpacity
+        testID='select-category'
+        onPress={() => {
+          setCategory({
+            id: 'cat-1',
+            name: 'Streaming',
+            icon: { id: 'icon-1', name: 'play' },
+            color: { id: 'color-1', color_code: '#FFAA29' },
+          });
+          closeSelectCategory();
+        }}
+      />
+    ),
+  };
+});
 jest.mock('@screens/CurrencySelect', () => ({ CurrencySelect: () => null }));
 jest.mock('@screens/TransactionSelect', () => ({ TransactionSelect: () => null }));
 
@@ -504,6 +543,92 @@ describe('RegisterTransaction synced subscription editing (SSI-02/SSI-03/SSI-09)
       is_recurring: false,
       recurrence_interval: null,
       recurrence_period: null,
+    });
+  });
+});
+
+describe('RegisterTransaction imported transaction currency', () => {
+  it('ITC-06 preserves original USD, inferred rate, and converted BRL over a different live quote', async () => {
+    mockTransactionData = syncedTransaction({
+      amount: -40,
+      amount_formatted: 'US$ 40,00',
+      amount_in_account_currency: -233.6,
+      exchange_rate: null,
+      currency: { id: 2, name: 'US Dollar', code: 'USD', symbol: 'US$' },
+    });
+    const screen = renderEditor();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('input-exchangeRate').props.value).toBe(5.84)
+    );
+
+    expect(screen.getByTestId('input-amount').props.value).toBe(-40);
+    expect(screen.getByText('= 1 USD')).toBeTruthy();
+    expect(
+      screen.getByTestId('input-amountInAccountCurrency').props.value
+    ).toBe(-233.6);
+    expect(screen.getByTestId('currency-button-R$')).toBeTruthy();
+  });
+
+  it('ITC-07 displays an unknown code without a fallback or conversion row', async () => {
+    mockTransactionData = syncedTransaction({
+      amount: -40,
+      amount_in_account_currency: undefined,
+      exchange_rate: null,
+      currency: { id: 1, name: 'CHF', code: 'CHF', symbol: 'CHF' },
+    });
+    const screen = renderEditor();
+
+    await waitFor(() => expect(screen.getByText('= 1 CHF')).toBeTruthy());
+
+    expect(screen.getByTestId('currency-button-CHF')).toBeTruthy();
+    expect(screen.queryByText('= 1 BRL')).toBeNull();
+    expect(screen.queryByTestId('input-amountInAccountCurrency')).toBeNull();
+    expect(screen.queryByTestId('currency-button-R$')).toBeNull();
+  });
+
+  it('ITC-09 includes the effective code on plain create and keeps no-conversion fields null', async () => {
+    const screen = renderEditor();
+    fireEvent.changeText(screen.getByTestId('input-description'), 'Cinema');
+    fireEvent.changeText(screen.getByTestId('input-amount'), '40');
+    fireEvent.press(screen.getByTestId('select-synced-account'));
+    fireEvent.press(screen.getByTestId('select-category'));
+
+    expect(screen.queryByTestId('input-exchangeRate')).toBeNull();
+    expect(screen.queryByTestId('input-amountInAccountCurrency')).toBeNull();
+    fireEvent.press(screen.getByTestId('submit-transaction'));
+
+    await waitFor(() => expect(mockCreateTransaction).toHaveBeenCalledTimes(1));
+    expect(mockCreateTransaction.mock.calls[0][0]).toMatchObject({
+      amount: 40,
+      amount_in_account_currency: null,
+      exchange_rate: null,
+      currency_id: 1,
+      currency_code: 'BRL',
+    });
+  });
+
+  it('ITC-09 preserves an unknown code and bank financial values on plain edit', async () => {
+    mockTransactionData = syncedTransaction({
+      amount: -40,
+      amount_in_account_currency: -233.6,
+      exchange_rate: 5.84,
+      currency: { id: 1, name: 'CHF', code: 'CHF', symbol: 'CHF' },
+    });
+    const screen = renderEditor();
+    await waitFor(() =>
+      expect(screen.getByTestId('input-exchangeRate').props.value).toBe(5.84)
+    );
+
+    fireEvent.press(screen.getByTestId('submit-transaction'));
+
+    await waitFor(() => expect(mockUpdateTransaction).toHaveBeenCalledTimes(1));
+    expect(mockUpdateTransaction.mock.calls[0][0]).toMatchObject({
+      amount: -40,
+      amount_in_account_currency: -233.6,
+      exchange_rate: 5.84,
+      currency_id: 1,
+      currency_code: 'CHF',
     });
   });
 });
