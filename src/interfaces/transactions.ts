@@ -2,7 +2,7 @@ import Decimal from 'decimal.js';
 
 import { AccountProps } from './accounts';
 import { CategoryProps } from './categories';
-import { CurrencyProps } from './currencies';
+import { TransactionCurrencyProps } from './currencies';
 
 export type TransactionTypeProps =
   | 'CREDIT'
@@ -23,7 +23,7 @@ export interface TransactionProps {
   amount_in_account_currency?: number;
   amount_in_account_currency_formatted?: string | undefined;
   exchange_rate?: number | null;
-  currency: CurrencyProps;
+  currency: TransactionCurrencyProps;
   type: TransactionTypeProps;
   account: AccountProps;
   category: CategoryProps;
