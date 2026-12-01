@@ -6,3 +6,10 @@ export interface CurrencyProps {
   code: CurrencyCodes;
   symbol: string;
 }
+
+export interface TransactionCurrencyProps {
+  id: number;
+  name: string;
+  code: string;
+  symbol: string;
+}
