@@ -91,6 +91,26 @@ const rawAccounts = [
     initialAmount: null,
     institution: { id: 'inst-1', name: 'Nubank' },
   },
+  {
+    id: 100,
+    name: 'Samsung Itaú Visa',
+    currency: brl,
+    type: 'CREDIT',
+    subtype: 'CREDIT_CARD',
+    balance: 1011.19,
+    initialAmount: null,
+    institution: { id: 'inst-1', name: 'Nubank' },
+  },
+  {
+    id: 101,
+    name: 'ITAU MASTERCARD PLATINUM',
+    currency: brl,
+    type: 'CREDIT',
+    subtype: 'CREDIT_CARD',
+    balance: 181.38,
+    initialAmount: null,
+    institution: { id: 'inst-1', name: 'Nubank' },
+  },
 ] as unknown as InvestmentAccount[];
 
 const renderWithTheme = (ui: React.ReactElement) =>
@@ -114,6 +134,19 @@ beforeEach(() => {
     accountGroupKey: null,
     accountGroupMemberIds: null,
   }));
+});
+
+describe('InstitutionDetails credit card carousel', () => {
+  it('renders every credit card once in a horizontal list', () => {
+    const screen = renderWithTheme(<InstitutionDetails />);
+
+    const carousel = screen.getByTestId('institution-credit-card-carousel');
+    expect(carousel.props.horizontal).toBe(true);
+    expect(screen.getAllByText('Samsung Itaú Visa')).toHaveLength(1);
+    expect(screen.getAllByText('ITAU MASTERCARD PLATINUM')).toHaveLength(1);
+    expect(screen.queryByText('Cartões de Crédito')).toBeNull();
+    expect(screen.getByText('Cartões de crédito')).toBeTruthy();
+  });
 });
 
 describe('InstitutionDetails investment grouping', () => {

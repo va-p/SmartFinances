@@ -489,10 +489,12 @@ export function Home() {
             </FilterButtonGroup>
           </FiltersContainer>
 
-          <Animated.View style={chartStyleAnimationOpacity}>
+          <Animated.View
+            testID='home-cash-flow-chart-container'
+            style={[chartStyleAnimationOpacity, { paddingRight: 16 }]}
+          >
             <BarChart
               data={processedData.cashFlowChartData}
-              width={SCREEN_WIDTH - 100}
               height={80}
               barWidth={CHART_BAR_WIDTH}
               spacing={CHART_BAR_SPACING}

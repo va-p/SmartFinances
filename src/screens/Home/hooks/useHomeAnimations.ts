@@ -7,7 +7,7 @@ import {
 } from 'react-native-reanimated';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
-const SCREEN_HEIGHT_PERCENT_WITH_INSIGHTS = SCREEN_HEIGHT * 0.42;
+const SCREEN_HEIGHT_PERCENT_WITH_INSIGHTS = SCREEN_HEIGHT * 0.35;
 const SCREEN_HEIGHT_PERCENT_WITHOUT_INSIGHTS = SCREEN_HEIGHT * 0.25;
 
 type UseHomeAnimationsProps = {
