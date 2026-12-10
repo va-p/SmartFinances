@@ -8,6 +8,7 @@ import { RegisterTransaction } from '@screens/RegisterTransaction';
 import { useTransactionDetailQuery } from '@hooks/useTransactionDetailQuery';
 
 import { TransactionProps } from '@interfaces/transactions';
+import { AccountProps } from '@interfaces/accounts';
 
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 const mockCreateTransaction = jest.fn();
@@ -19,6 +20,7 @@ let mockAccountSelectProps: any[] = [];
 let mockTransactionData: TransactionProps | undefined;
 let mockRecurrenceSelectProps: any;
 let mockAccountState: any;
+let mockAccounts: AccountProps[] = [];
 const mockEmptyTransactions: TransactionProps[] = [];
 
 jest.mock('@hooks/useTransactionMutations', () => ({
@@ -37,7 +39,7 @@ jest.mock('@hooks/useTagsQuery', () => ({
 }));
 jest.mock('@hooks/useScreenTrace', () => ({ useScreenTrace: jest.fn() }));
 jest.mock('@hooks/useAccountsQuery', () => ({
-  useAccountsQuery: () => ({ data: mockEmptyTransactions }),
+  useAccountsQuery: () => ({ data: mockAccounts }),
 }));
 jest.mock('@hooks/useBulkTransactionsQuery', () => ({
   useBulkTransactionsQuery: () => ({
@@ -146,7 +148,11 @@ jest.mock('@components/Button', () => {
     },
   };
 });
-jest.mock('@components/SelectButton', () => ({ SelectButton: () => null }));
+jest.mock('@components/SelectButton', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return { SelectButton: ({ title }: any) => <Text>{title}</Text> };
+});
 jest.mock('@components/Form/ControlledInputValue', () => {
   const React = require('react');
   const { TextInput } = require('react-native');
@@ -386,6 +392,7 @@ beforeEach(() => {
   mockTransactionData = undefined;
   mockRecurrenceSelectProps = undefined;
   mockAccountSelectProps = [];
+  mockAccounts = [];
   mockAccountState = {
     accountId: null,
     accountName: null,
@@ -630,5 +637,33 @@ describe('RegisterTransaction imported transaction currency', () => {
       currency_id: 1,
       currency_code: 'CHF',
     });
+  });
+});
+
+describe('RegisterTransaction default account banking integration', () => {
+  it('AC-5 shows bank and account names when the default account is synced', async () => {
+    mockAccounts = [{ ...mockSyncedAccount, isDefault: true }];
+    const screen = renderEditor();
+
+    await screen.findByText('Banco • Conta sincronizada');
+
+    expect(mockAccountState.accountBankingIntegration).toEqual(integration);
+  });
+
+  it('AC-5 shows only the account name when the default account has no bank', async () => {
+    mockAccounts = [
+      {
+        ...mockSyncedAccount,
+        name: 'Conta manual',
+        isDefault: true,
+        bankingIntegration: null,
+      },
+    ];
+    const screen = renderEditor();
+
+    await screen.findByText('Conta manual');
+
+    expect(screen.queryByText('Banco • Conta manual')).toBeNull();
+    expect(mockAccountState.accountBankingIntegration).toBeNull();
   });
 });

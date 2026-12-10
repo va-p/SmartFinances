@@ -47,7 +47,7 @@ export function ModalViewSelection({
       handleIndicatorStyle={{ backgroundColor: theme.colors.primary }}
       {...rest}
     >
-      <BottomSheetScrollView>
+      <BottomSheetScrollView showsVerticalScrollIndicator={false}>
         <Title>{title}</Title>
 
         <Container>{children}</Container>

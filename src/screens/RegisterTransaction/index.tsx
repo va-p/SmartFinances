@@ -1621,6 +1621,7 @@ export function RegisterTransaction({
     setAccountCurrency(defaultAccount.currency);
     setAccountType(defaultAccount.type);
     setAccountInitialAmount(defaultAccount.initialAmount ?? 0);
+    setAccountBankingIntegration(defaultAccount.bankingIntegration);
     setCurrencySelected(defaultAccount.currency);
   }, [id, isBulkEdit, accountID, accountsData]);
 
@@ -2116,8 +2117,6 @@ export function RegisterTransaction({
             </Footer>
           </ContentScroll>
         </MainContent>
-
-
 
         <ModalViewSelection
           $modal
