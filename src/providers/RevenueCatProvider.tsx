@@ -1,6 +1,7 @@
 import React, {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -10,6 +11,7 @@ import { Platform, View, Alert } from 'react-native';
 
 import Purchases, {
   PurchasesPackage,
+  PurchasesOfferings,
   CustomerInfo,
 } from 'react-native-purchases';
 
@@ -35,6 +37,7 @@ interface RevenueCatProps {
   purchasePackage: (pack: PurchasesPackage) => Promise<void>;
   restorePurchasesUser: () => Promise<CustomerInfo>;
   packages: PurchasesPackage[];
+  offerings: PurchasesOfferings | null;
 }
 
 const RevenueCatContext = createContext<RevenueCatProps | null>(null);
@@ -47,14 +50,15 @@ export function RevenueCatProvider({ children }: { children: ReactNode }) {
   });
   const [isReady, setIsReady] = useState(false);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [offerings, setOfferings] = useState<PurchasesOfferings | null>(null);
 
-  async function loadOfferings() {
+  const loadOfferings = useCallback(async () => {
     try {
-      const offerings = await Purchases.getOfferings();
+      const fetchedOfferings = await Purchases.getOfferings();
+      setOfferings(fetchedOfferings);
 
-      if (offerings.current) {
-        setPackages(offerings.current.availablePackages);
-        // console.log('Loaded offers =>', offerings.current.availablePackages);
+      if (fetchedOfferings.current) {
+        setPackages(fetchedOfferings.current.availablePackages);
       }
     } catch (error) {
       Alert.alert(
@@ -62,9 +66,9 @@ export function RevenueCatProvider({ children }: { children: ReactNode }) {
         'Não foi possível buscar as ofertas. Por favor, tente novamente mais tarde.'
       );
     }
-  }
+  }, []);
 
-  async function updateCustomerInfo(customerInfo: CustomerInfo) {
+  const updateCustomerInfo = useCallback(async (customerInfo: CustomerInfo) => {
     // BEN-46: active entitlements map to tiers (plus/pro/max, highest wins);
     // `premium` stays a derived compatibility flag (tier > STARTER).
     const activeEntitlementIds = Object.keys(
@@ -82,7 +86,7 @@ export function RevenueCatProvider({ children }: { children: ReactNode }) {
     // Benefits-tiers: customer-info changes (purchase/restore/expiry) alter
     // entitlements — refresh the backend view so limits follow the plan.
     await useBenefits.getState().fetchBenefits();
-  }
+  }, []);
 
   useEffect(() => {
     async function init() {
@@ -96,58 +100,53 @@ export function RevenueCatProvider({ children }: { children: ReactNode }) {
       }
 
       setIsReady(true);
-      // Purchases.setLogLevel(LOG_LEVEL.DEBUG);
 
       Purchases.addCustomerInfoUpdateListener(async (info) => {
-        updateCustomerInfo(info);
+        await updateCustomerInfo(info);
       });
 
       await loadOfferings();
 
-      const customer = await Purchases.restorePurchases();
-      const activeSubscription = customer.activeSubscriptions;
-
-      const newUser: UserProps = { items: [], premium: false };
-      if (activeSubscription.length > 0) {
-        newUser.items.push(...activeSubscription);
-        newUser.premium = true;
+      try {
+        const customerInfo = await Purchases.getCustomerInfo();
+        await updateCustomerInfo(customerInfo);
+      } catch (error) {
+        // Silencia falha inicial de rede ao buscar CustomerInfo
       }
-
-      setUser(newUser);
     }
 
     init();
-  }, []);
+  }, [loadOfferings, updateCustomerInfo, userID]);
 
-  async function purchasePackage(pack: PurchasesPackage) {
-    try {
-      await Purchases.purchasePackage(pack);
-      // console.log('Package to purchase =>', pack);
-
-      if (pack.product.identifier === 'pro') {
-        setUser({ ...user });
+  const purchasePackage = useCallback(
+    async (pack: PurchasesPackage) => {
+      try {
+        const { customerInfo } = await Purchases.purchasePackage(pack);
+        await updateCustomerInfo(customerInfo);
+      } catch (err: any) {
+        if (!err.userCancelled) {
+          Alert.alert('Erro', `${err}`);
+        }
       }
-    } catch (err: any) {
-      if (!err.userCancelled) {
-        Alert.alert('Erro', `${err}`);
-      }
-    }
-  }
+    },
+    [updateCustomerInfo]
+  );
 
-  async function restorePurchasesUser() {
+  const restorePurchasesUser = useCallback(async () => {
     const customer = await Purchases.restorePurchases();
-    // console.log('Restore purchases =>', customer);
+    await updateCustomerInfo(customer);
     return customer;
-  }
+  }, [updateCustomerInfo]);
 
   const value = useMemo(
     () => ({
       user,
       packages,
+      offerings,
       purchasePackage,
       restorePurchasesUser,
     }),
-    [user, packages, purchasePackage, restorePurchasesUser]
+    [user, packages, offerings, purchasePackage, restorePurchasesUser]
   );
 
   if (!isReady) {
@@ -166,4 +165,5 @@ export function RevenueCatProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export const useRevenueCat = () => useContext(RevenueCatContext) as RevenueCatProps;
+export const useRevenueCat = () =>
+  useContext(RevenueCatContext) as RevenueCatProps;

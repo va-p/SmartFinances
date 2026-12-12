@@ -21,6 +21,7 @@ export const PremiumBenefitIcon = styled(CheckIcon).attrs({
 `;
 
 export const PremiumBenefitDescription = styled.Text`
+  flex: 1;
   font-family: ${({ theme }) => theme.fonts.regular};
   font-size: 14px;
   color: ${({ theme }) => theme.colors.text};
