@@ -41,6 +41,27 @@ export function MyComponent({ title }: Props) {
 
 ---
 
+## Segmented Tab Button Animation
+
+All segmented controls made of mutually exclusive tab buttons **MUST use a sliding active-tab highlight**. This applies to controls such as transaction type and subscription tier selectors. Do not use only a static active background on each button.
+
+Reference implementations:
+
+- `src/components/TransactionListItem/components/TransactionTypeButton/index.tsx`
+- `src/screens/PremiumBenefits/index.tsx`
+
+Required pattern:
+
+- Render one `Animated.View` highlight behind the buttons and keep the button backgrounds transparent.
+- Use `useSharedValue`, `useAnimatedStyle`, and `withTiming` from `react-native-reanimated` to animate the highlight's `translateX`.
+- Measure the selector with `onLayout` and derive each button width from the available width, subtracting the container's horizontal padding before dividing by the number of buttons.
+- Position the highlight at the selected index when layout is measured or changes, without triggering the entrance animation.
+- On press, animate to `buttonWidth * selectedIndex` and update the selected value in the animation completion callback with `runOnJS`.
+- Preserve the selector padding and keep the highlight absolutely positioned before the buttons so their labels remain above it.
+- Add tests that assert the initial and target positions and verify that selection changes only after the animation completion callback.
+
+---
+
 ## TanStack Query Hook Pattern
 
 ```ts
