@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import Animated from 'react-native-reanimated';
 import styled from 'styled-components/native';
 
 import { ThemeProps } from '@interfaces/theme';
@@ -44,13 +45,23 @@ export const TierSelectorContainer = styled.View`
   margin-bottom: 16px;
 `;
 
-export const TierTabButton = styled.TouchableOpacity<ActiveProps>`
+export const TierTabHighlight = styled(Animated.View)`
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 10px;
+  background-color: ${({ theme }) => (theme as ThemeProps).colors.primary};
+`;
+
+export const TierTabButton = styled.TouchableOpacity.attrs({
+  activeOpacity: 0.7,
+})<ActiveProps>`
   flex: 1;
   padding: 10px 0;
   border-radius: 10px;
   align-items: center;
-  background-color: ${({ isActive, theme }) =>
-    isActive ? (theme as ThemeProps).colors.primary : 'transparent'};
+  background-color: transparent;
 `;
 
 export const TierTabText = styled.Text<ActiveProps>`

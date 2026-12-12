@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
+import { LayoutChangeEvent } from 'react-native';
 import {
   Advice,
   AdviceLink,
@@ -26,10 +27,18 @@ import {
   TierCardTitle,
   TierSelectorContainer,
   TierTabButton,
+  TierTabHighlight,
   TierTabText,
   Title,
   TrialNoteText,
 } from './styles';
+
+import {
+  runOnJS,
+  withTiming,
+  useSharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 
 import formatDatePtBr from '@utils/formatDatePtBr';
 
@@ -48,6 +57,8 @@ import { Benefit } from './components/Benefit';
 type PlanTier = 'plus' | 'pro' | 'ultimate';
 type BillingCycle = 'MONTHLY' | 'SIX_MONTH' | 'ANNUAL';
 
+const PLAN_TIERS: PlanTier[] = ['plus', 'pro', 'ultimate'];
+
 const TIER_DETAILS: Record<
   PlanTier,
   {
@@ -62,26 +73,27 @@ const TIER_DETAILS: Record<
     tagline: 'Organização inteligente no dia a dia',
     benefits: [
       'Armazenamento Ilimitado de Imagens',
-      'Insights Inteligentes Gerados pela nossa Inteligência Artificial',
-      'Dicas Personalizadas pela nossa Inteligência Artificial',
+      'Sincronize até 3 Contas, Investimentos ou Cartões com o Open Finance',
+      'Categorização Automática das Transações com Inteligência Artificial',
     ],
   },
   pro: {
     name: 'Pro',
-    tagline: 'Automação bancária e categorização com IA',
+    tagline: 'Automação bancária para todas as contas',
     highlight: 'Recomendado',
     benefits: [
       'Tudo do plano Plus',
-      'Sincronize suas Contas, Investimentos e Cartões com o Open Finance',
-      'Categorização Automática das Transações com Inteligência Artificial',
+      'Sincronize até 5 Contas, Investimentos ou Cartões com o Open Finance',
+
+      'Insights Inteligentes e Dicas Personalizadas Gerados pela nossa Inteligência Artificial',
     ],
   },
   ultimate: {
     name: 'Ultimate',
-    tagline: 'Controle patrimonial completo sem restrições',
+    tagline: 'Controle patrimonial completo para toda a família',
     benefits: [
       'Tudo do plano Pro',
-      'Relatórios Avançados e Projeções Patrimoniais com IA',
+      'Sincronize até 10 Contas, Investimentos ou Cartões com o Open Finance',
       'Suporte Prioritário e Acesso Antecipado a Novos Recursos',
     ],
   },
@@ -93,6 +105,26 @@ const CYCLE_META: Record<BillingCycle, { label: string; suffix: string }> = {
   ANNUAL: { label: 'Anual', suffix: '/ano' },
 };
 
+type TierTabProps = {
+  tier: PlanTier;
+  isActive: boolean;
+  onPress: (tier: PlanTier) => void;
+};
+
+function TierTab({ tier, isActive, onPress }: TierTabProps) {
+  const handlePress = useCallback(() => onPress(tier), [onPress, tier]);
+
+  return (
+    <TierTabButton
+      testID={`tier-tab-${tier}`}
+      isActive={isActive}
+      onPress={handlePress}
+    >
+      <TierTabText isActive={isActive}>{TIER_DETAILS[tier].name}</TierTabText>
+    </TierTabButton>
+  );
+}
+
 export function PremiumBenefits() {
   const [selectedTier, setSelectedTier] = useState<PlanTier>('pro');
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('ANNUAL');
@@ -102,6 +134,15 @@ export function PremiumBenefits() {
 
   const { offerings, packages, purchasePackage, restorePurchasesUser } =
     useRevenueCat();
+
+  const [tierSelectorWidth, setTierSelectorWidth] = useState(0);
+  const selectedTierIndex = PLAN_TIERS.indexOf(selectedTier);
+  const buttonWidth = Math.max(tierSelectorWidth - 8, 0) / PLAN_TIERS.length;
+  const tabPositionX = useSharedValue(0);
+
+  const animatedTierTabStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: tabPositionX.value }],
+  }));
 
   const selectedPackage = useMemo(() => {
     const rawList = offerings?.all
@@ -176,6 +217,32 @@ export function PremiumBenefits() {
     };
   }, [offerings, packages, selectedTier]);
 
+  const onTierSelectorLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { width } = event.nativeEvent.layout;
+      const nextButtonWidth = Math.max(width - 8, 0) / PLAN_TIERS.length;
+
+      tabPositionX.value = nextButtonWidth * selectedTierIndex;
+      setTierSelectorWidth(width);
+    },
+    [selectedTierIndex, tabPositionX]
+  );
+
+  const handleTierPress = useCallback((tier: PlanTier) => {
+    setSelectedTier(tier);
+  }, []);
+
+  const onTierTabPress = useCallback(
+    (tier: PlanTier) => {
+      const index = PLAN_TIERS.indexOf(tier);
+
+      tabPositionX.value = withTiming(buttonWidth * index, {}, () => {
+        runOnJS(handleTierPress)(tier);
+      });
+    },
+    [buttonWidth, handleTierPress, tabPositionX]
+  );
+
   async function handlePurchase() {
     if (!selectedPackage) return;
     await purchasePackage(selectedPackage);
@@ -216,21 +283,23 @@ export function PremiumBenefits() {
             Escolha o nível ideal para o seu momento financeiro
           </Description>
 
-          <TierSelectorContainer>
-            {(['plus', 'pro', 'ultimate'] as PlanTier[]).map((tier) => {
-              const active = selectedTier === tier;
-              return (
-                <TierTabButton
-                  key={tier}
-                  isActive={active}
-                  onPress={() => setSelectedTier(tier)}
-                >
-                  <TierTabText isActive={active}>
-                    {TIER_DETAILS[tier].name}
-                  </TierTabText>
-                </TierTabButton>
-              );
-            })}
+          <TierSelectorContainer
+            testID='tier-selector'
+            onLayout={onTierSelectorLayout}
+          >
+            <TierTabHighlight
+              testID='tier-tab-highlight'
+              style={[animatedTierTabStyle, { width: buttonWidth }]}
+            />
+
+            {PLAN_TIERS.map((tier) => (
+              <TierTab
+                key={tier}
+                tier={tier}
+                isActive={selectedTier === tier}
+                onPress={onTierTabPress}
+              />
+            ))}
           </TierSelectorContainer>
 
           <TierCard>
