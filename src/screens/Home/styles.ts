@@ -12,7 +12,8 @@ export const Container = styled.View`
 
 export const Header = styled.View`
   align-items: center;
-  margin-bottom: 8px;
+  padding-bottom: 8px;
+  background-color: ${({ theme }) => (theme as ThemeProps).colors.backgroundCardHeader};
 `;
 
 export const CashFlowContainer = styled.View``;

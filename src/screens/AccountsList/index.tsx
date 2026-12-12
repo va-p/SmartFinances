@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, Footer } from './styles';
 
 // Dependencies
 import axios from 'axios';
@@ -43,9 +43,10 @@ import { ThemeProps } from '@interfaces/theme';
 import { AccountProps, AccountTypes } from '@interfaces/accounts';
 import type { SortingOption } from '@stores/userConfigsStorage';
 
-
 function EmptyList() {
-  return <ListEmptyComponent text='Nenhuma conta criada. Crie contas para visualizá-la aqui.' />;
+  return (
+    <ListEmptyComponent text='Nenhuma conta criada. Crie contas para visualizá-la aqui.' />
+  );
 }
 export function AccountsList() {
   const theme = useTheme() as ThemeProps;
@@ -245,7 +246,7 @@ export function AccountsList() {
 
         <Header.Root>
           <Header.BackButton />
-          <Header.Title title="Contas Manuais" />
+          <Header.Title title='Contas Manuais' />
           <SortFilterButton
             selectedOption={sortingOption}
             onSelect={(option: SortingOption) => handleSelectSorting(option)}
@@ -259,25 +260,26 @@ export function AccountsList() {
           ListEmptyComponent={EmptyList}
           initialNumToRender={10}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => fetchAccounts()} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => fetchAccounts()}
+            />
           }
-          ListFooterComponent={
-            <Button.Root
-              type='secondary'
-              onPress={() => handleOpenRegisterAccountModal()}
-              style={{ marginTop: 16 }}
-            >
-              <Button.Text text='Criar Nova Conta' />
-            </Button.Root>
-          }
-          ListFooterComponentStyle={{ flex: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
-            paddingBottom: bottomTabBarHeight + 16,
           }}
           showsVerticalScrollIndicator={false}
         />
+
+        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
+          <Button.Root
+            onPress={() => handleOpenRegisterAccountModal()}
+            style={{ marginHorizontal: 20 }}
+          >
+            <Button.Text text='Criar Nova Conta' />
+          </Button.Root>
+        </Footer>
 
         <ModalView
           type={accountID !== '' ? 'secondary' : 'primary'}

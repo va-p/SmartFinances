@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Platform } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Platform } from 'react-native';
 import {
   Container,
   SectionHeader,
@@ -46,6 +46,7 @@ import { TransactionSelect } from '@screens/TransactionSelect';
 // Hooks
 import { useSubscriptionsQuery } from '@hooks/useSubscriptionsQuery';
 import { useBottomTabBarHeight } from '@hooks/useBottomTabBarHeight';
+import { useDesignateSyncedSubscriptionMutation } from '@hooks/useSubscriptionMutations';
 
 // Utils
 import formatCurrency from '@utils/formatCurrency';
@@ -56,13 +57,16 @@ import { useQuotes } from '@stores/quotesStorage';
 import { useUserConfigs } from '@stores/userConfigsStorage';
 
 import { ThemeProps } from '@interfaces/theme';
-import { SubscriptionProps } from '@interfaces/subscriptions';
 import { TransactionProps } from '@interfaces/transactions';
+import { SubscriptionProps } from '@interfaces/subscriptions';
 
 
 function EmptyList() {
-  return <ListEmptyComponent text='Nenhuma assinatura identificada. Crie transações recorrentes (mensais ou anuais) para identificá-las automaticamente aqui.' />;
+  return (
+    <ListEmptyComponent text='Nenhuma assinatura identificada. Crie transações recorrentes (mensais ou anuais) para identificá-las automaticamente aqui.' />
+  );
 }
+
 export function Subscriptions() {
   const theme = useTheme() as ThemeProps;
   const router = useRouter();
@@ -77,6 +81,10 @@ export function Subscriptions() {
   const [openAdvancedSelectors, setOpenAdvancedSelectors] = useState(false);
 
   const { data: subscriptions, isLoading, refetch } = useSubscriptionsQuery();
+  const {
+    mutate: designateSyncedSubscription,
+    isPending: isDesignatingSynced,
+  } = useDesignateSyncedSubscriptionMutation();
   const baseCurrencyCode = useUserConfigs((state) => state.baseCurrency.code);
 
   const upcomingSummary = useMemo(
@@ -87,10 +95,10 @@ export function Subscriptions() {
     [subscriptions, quotes, baseCurrencyCode]
   );
 
-  function handleOpenDetails(id: number) {
+  function handleOpenDetails(id: string) {
     router.navigate({
       pathname: '/options/subscriptionDetails',
-      params: { id: String(id) },
+      params: { id },
     });
   }
 
@@ -130,6 +138,25 @@ export function Subscriptions() {
   }
 
   function handleSelectTransaction(transaction: TransactionProps) {
+    if (isDesignatingSynced) return;
+
+    if (transaction.account.banking_integration) {
+      designateSyncedSubscription(transaction.id, {
+        onSuccess: () => {
+          transactionSelectSheetRef.current?.dismiss();
+          addSubscriptionSheetRef.current?.dismiss();
+          refetch();
+        },
+        onError: () => {
+          Alert.alert(
+            'Assinatura',
+            'Não foi possível adicionar a assinatura. Verifique sua conexão e tente novamente.'
+          );
+        },
+      });
+      return;
+    }
+
     setTransactionId(String(transaction.id));
     setOpenAdvancedSelectors(true);
     transactionSelectSheetRef.current?.dismiss();
@@ -199,7 +226,7 @@ export function Subscriptions() {
         ) : (
           <FlatList
             data={subscriptions ?? []}
-            keyExtractor={(item) => String(item.id)}
+            keyExtractor={(item) => item.id}
             renderItem={({
               item,
               index,
@@ -289,7 +316,7 @@ export function Subscriptions() {
         {/* ── Add subscription: transaction picker ───────────── */}
         <ModalViewSelection
           $modal
-          title='Selecione a transação'
+          title=''
           bottomSheetRef={transactionSelectSheetRef}
           snapPoints={['85%']}
         >
@@ -300,6 +327,8 @@ export function Subscriptions() {
             closeSelectTransaction={() =>
               transactionSelectSheetRef.current?.dismiss()
             }
+            closeOnSelect={false}
+            disabled={isDesignatingSynced}
           />
         </ModalViewSelection>
       </Container>

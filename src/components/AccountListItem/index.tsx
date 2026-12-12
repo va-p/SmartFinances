@@ -13,7 +13,8 @@ import { useTheme } from 'styled-components';
 
 import { FadeInUp } from 'react-native-reanimated';
 import { RectButtonProps } from 'react-native-gesture-handler';
-import {CaretRightIcon} from 'phosphor-react-native/src/icons/CaretRight';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 
 import { ThemeProps } from '@interfaces/theme';
 import { AccountProps } from '@interfaces/accounts';
@@ -23,6 +24,7 @@ type Props = RectButtonProps & {
   index: number;
   icon: any;
   hideAmount?: boolean;
+  isActive?: boolean;
 };
 
 export function AccountListItem({
@@ -30,6 +32,7 @@ export function AccountListItem({
   index,
   icon,
   hideAmount = false,
+  isActive = false,
   ...rest
 }: Props) {
   const theme = useTheme() as ThemeProps;
@@ -50,7 +53,11 @@ export function AccountListItem({
           </AmountsContainer>
         </NameContainer>
       </DetailsContainer>
-      <CaretRightIcon size={16} color={theme.colors.text} />
+      {isActive ? (
+        <CheckCircleIcon size={20} color={theme.colors.primary} />
+      ) : (
+        <CaretRightIcon size={16} color={theme.colors.text} />
+      )}
     </Container>
   );
 }
