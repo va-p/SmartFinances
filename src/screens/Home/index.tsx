@@ -111,6 +111,8 @@ import { PeriodRulerList } from './components/PeriodRulerList';
 import { CashFlowInsightCard } from './components/CashFlowInsightCard';
 import { useTransactionHandlers } from './hooks/useTransactionHandlers';
 
+const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
+
 // Constants
 const isAndroid = Platform.OS === 'android';
 const FLOATING_BUTTONS_RIGHT_POSITION = 16;
@@ -181,9 +183,6 @@ export function Home() {
     showInsights,
     firstDayOfMonth,
   });
-
-  // Animated Flash List
-  const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
 
   // Animated button register transaction
   const registerTransactionButtonPositionX = useSharedValue(0);

@@ -89,11 +89,14 @@ export const LinkedAccountRow = styled.View`
 `;
 
 export const LinkedAccountName = styled.Text`
+  flex: 1;
   font-family: ${({ theme }) => (theme as ThemeProps).fonts.regular};
   color: ${({ theme }) => (theme as ThemeProps).colors.title};
 `;
 
 export const LinkedAccountBalance = styled.Text`
+  flex-shrink: 0;
+  margin-left: 8px;
   font-family: ${({ theme }) => (theme as ThemeProps).fonts.medium};
   color: ${({ theme }) => (theme as ThemeProps).colors.text};
 `;
