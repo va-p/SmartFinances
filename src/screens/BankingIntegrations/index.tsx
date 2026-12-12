@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, Text, BackHandler } from 'react-native';
-import { ConnectedAccountsList, Container } from './styles';
+import { ConnectedAccountsList, Container, Footer } from './styles';
 
 import axios from 'axios';
 import { useTheme } from 'styled-components';
@@ -228,6 +228,7 @@ export function BankingIntegrations() {
         </Header.Root>
 
         <ConnectedAccountsList
+          testID='connected-accounts-list'
           data={integrations}
           keyExtractor={(item: any) => item.id}
           renderItem={({ item }: any) => renderItem({ item })}
@@ -239,29 +240,33 @@ export function BankingIntegrations() {
               onRefresh={() => handleRefresh()}
             />
           }
-          ListFooterComponent={
-            <Button.Root
-              type='secondary'
-              testID='connect-new-account-button'
-              onPress={() => handlePressConnectNewAccount()}
-            >
-              <Button.Text
-                text={
-                  !canConnect
-                    ? 'Assine o Premium para novas conexões'
-                    : 'Conectar nova conta'
-                }
-              />
-            </Button.Root>
-          }
-          ListFooterComponentStyle={{ flex: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
-            paddingBottom: bottomTabBarHeight,
+            paddingBottom: bottomTabBarHeight + 16,
           }}
           showsVerticalScrollIndicator={false}
         />
+
+        <Footer
+          testID='connect-new-account-footer'
+          bottomTabHeight={bottomTabBarHeight - 32}
+        >
+          <Button.Root
+            type='secondary'
+            testID='connect-new-account-button'
+            onPress={() => handlePressConnectNewAccount()}
+            style={{ marginHorizontal: 20 }}
+          >
+            <Button.Text
+              text={
+                !canConnect
+                  ? 'Assine o Premium para novas conexões'
+                  : 'Conectar nova conta'
+              }
+            />
+          </Button.Root>
+        </Footer>
       </Container>
     </Screen>
   );

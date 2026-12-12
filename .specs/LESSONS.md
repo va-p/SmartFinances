@@ -74,6 +74,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SmartFinances/src/screens/RegisterTransaction/index.tsx:916 (frontend/screens)
 - last seen: 2026-11-16T21:50:39Z
 
+### L-021 - Assert the exact type and value of component props required by the spec instead of stringifying them in mocks
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `react-native-tests` · harmful: 0
+- features: manual-accounts-list
+- evidence: src/__tests__/screens/bankingIntegrationDetails.spec.tsx:80 (react-native-tests)
+- last seen: 2026-11-29T19:19:52Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

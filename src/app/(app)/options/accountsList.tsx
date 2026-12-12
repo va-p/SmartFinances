@@ -1,3 +1,3 @@
-import { AccountsList } from '@screens/AccountsList';
+import { ManualAccountsList } from '@screens/ManualAccountsList';
 
-export default AccountsList;
+export default ManualAccountsList;

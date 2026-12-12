@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Alert, FlatList, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, Footer } from './styles';
 
 // Hooks
 import { useInstitutionsQuery } from '@hooks/useInstitutionsQuery';
@@ -111,6 +111,7 @@ export function Institutions() {
         </Header.Root>
 
         <FlatList
+          testID='institutions-list'
           data={institutions}
           keyExtractor={(item) => item.id}
           renderItem={({ item, index }) => (
@@ -128,15 +129,6 @@ export function Institutions() {
               onRefresh={() => handleRefresh()}
             />
           }
-          ListFooterComponent={
-            <Button.Root
-              onPress={() => handleOpenRegisterInstitutionModal()}
-              style={{ marginTop: 16 }}
-            >
-              <Button.Text text='Criar Nova Instituição' />
-            </Button.Root>
-          }
-          ListFooterComponentStyle={{ flex: 1, justifyContent: 'flex-end' }}
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
@@ -144,6 +136,18 @@ export function Institutions() {
           }}
           showsVerticalScrollIndicator={false}
         />
+
+        <Footer
+          testID='add-institution-footer'
+          bottomTabHeight={bottomTabBarHeight - 32}
+        >
+          <Button.Root
+            onPress={() => handleOpenRegisterInstitutionModal()}
+            style={{ marginHorizontal: 20 }}
+          >
+            <Button.Text text='Criar Nova Instituição' />
+          </Button.Root>
+        </Footer>
 
         <ModalView
           type={institutionID !== '' ? 'secondary' : 'primary'}

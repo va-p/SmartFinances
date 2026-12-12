@@ -8,3 +8,13 @@ export const Container = styled.View`
 `;
 
 export const ConnectedAccountsList = styled.FlatList``;
+
+type FooterProps = {
+  bottomTabHeight: number;
+};
+export const Footer = styled.View<FooterProps>`
+  position: absolute;
+  bottom: ${({ bottomTabHeight }) => bottomTabHeight}px;
+  left: 0;
+  right: 0;
+`;

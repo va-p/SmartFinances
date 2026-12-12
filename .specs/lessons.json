@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 21,
+  "next_id": 22,
   "lessons": [
     {
       "id": "L-011",
@@ -184,6 +184,24 @@
       ],
       "created": "2026-11-16T21:50:39Z",
       "last_seen": "2026-11-16T21:50:39Z"
+    },
+    {
+      "id": "L-021",
+      "key": "ac_gap::assert the exact type and value of component props required by the spec instead of stringifying them in mocks",
+      "text": "Assert the exact type and value of component props required by the spec instead of stringifying them in mocks",
+      "signal": "ac_gap",
+      "scope": "react-native-tests",
+      "status": "candidate",
+      "features": [
+        "manual-accounts-list"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/__tests__/screens/bankingIntegrationDetails.spec.tsx:80 (react-native-tests)"
+      ],
+      "created": "2026-11-29T19:19:52Z",
+      "last_seen": "2026-11-29T19:19:52Z"
     }
   ]
 }

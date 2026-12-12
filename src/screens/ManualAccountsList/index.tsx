@@ -48,7 +48,7 @@ function EmptyList() {
     <ListEmptyComponent text='Nenhuma conta criada. Crie contas para visualizá-la aqui.' />
   );
 }
-export function AccountsList() {
+export function ManualAccountsList() {
   const theme = useTheme() as ThemeProps;
   const bottomTabBarHeight = useBottomTabBarHeight();
   const [loading, setLoading] = useState(false);
@@ -75,12 +75,14 @@ export function AccountsList() {
 
   // Format balances in each account's currency (and add a base-converted
   // secondary line for accounts not in the base currency), mirroring the
-  // Accounts screen. Virtual goal reserves never render in the management
-  // list (GOAL-24).
+  // Accounts screen. Virtual goal reserves and accounts imported through a
+  // banking integration never render in the manual management list.
   const processedAccounts = useMemo(
     () =>
       processAccountsForList(
-        accounts.filter((account) => !account.isVirtual),
+        accounts.filter(
+          (account) => !account.isVirtual && !account.bankingIntegration
+        ),
         quotes,
         baseCurrency.code
       ),
