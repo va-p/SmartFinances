@@ -1,5 +1,4 @@
 import React, { ReactNode } from 'react';
-
 import {
   Footer,
   IndicatorSlot,
@@ -12,7 +11,11 @@ import {
 } from './styles';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FadeIn } from 'react-native-reanimated';
+import Animated, {
+  FadeInDown,
+  FadeOutDown,
+  FadeOutUp,
+} from 'react-native-reanimated';
 
 import { Button } from '@components/Button';
 
@@ -46,11 +49,7 @@ export function WelcomeFooter({
     >
       <IndicatorSlot testID={indicatorTestID}>{indicator}</IndicatorSlot>
 
-      <PrimaryContainer
-        key={primaryLabel}
-        testID={primaryContainerTestID}
-        entering={FadeIn.duration(160)}
-      >
+      <PrimaryContainer testID={primaryContainerTestID}>
         <Button.Root
           testID='welcome-footer-primary-button'
           onPress={onPrimaryPress}
@@ -60,28 +59,36 @@ export function WelcomeFooter({
             maxHeight: 54,
             borderRadius: 999,
             backgroundColor: '#FFA500',
+            overflow: 'hidden',
           }}
         >
-          <PrimaryLabel testID='welcome-footer-primary-label'>
-            {primaryLabel}
-          </PrimaryLabel>
+          <Animated.View
+            key={primaryLabel}
+            entering={FadeInDown.duration(220)}
+            exiting={FadeOutUp.duration(150)}
+          >
+            <PrimaryLabel testID='welcome-footer-primary-label'>
+              {primaryLabel}
+            </PrimaryLabel>
+          </Animated.View>
         </Button.Root>
       </PrimaryContainer>
 
       <SecondarySlot testID='welcome-footer-secondary-slot'>
-        <SecondaryContent
-          key={secondaryLabel || 'empty'}
-          entering={FadeIn.duration(160)}
-        >
-          {secondaryLabel && onSecondaryPress ? (
+        {secondaryLabel && onSecondaryPress ? (
+          <SecondaryContent
+            key={secondaryLabel}
+            entering={FadeInDown.duration(220)}
+            exiting={FadeOutDown.duration(150)}
+          >
             <SecondaryButton
               testID='welcome-footer-secondary-button'
               onPress={onSecondaryPress}
             >
               <SecondaryLabel>{secondaryLabel}</SecondaryLabel>
             </SecondaryButton>
-          ) : null}
-        </SecondaryContent>
+          </SecondaryContent>
+        ) : null}
       </SecondarySlot>
     </Footer>
   );
