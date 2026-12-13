@@ -29,6 +29,7 @@ import { useUserConfigs } from '@stores/userConfigsStorage';
 import { useCurrenciesQuery } from '@hooks/useCurrenciesQuery';
 import { DATABASE_CONFIGS, storageConfig } from '@database/database';
 import { parseStoredBaseCurrency } from '@utils/baseCurrency';
+import { getUnauthenticatedDestination } from '@utils/onboardingStorage';
 
 import darkTheme from '@themes/darkTheme';
 import lightTheme from '@themes/lightTheme';
@@ -124,8 +125,7 @@ function RootNavigationLayout() {
     const inAuthGroup = segments[0] === '(auth)';
 
     if (!isSignedIn && !inAuthGroup) {
-      const destination = skipWelcomeScreen ? '/(auth)/signIn' : '/(auth)';
-      router.replace(destination);
+      router.replace(getUnauthenticatedDestination(skipWelcomeScreen));
     }
 
     if (isSignedIn && inAuthGroup) {
