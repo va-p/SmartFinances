@@ -1,12 +1,16 @@
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow, react/function-component-definition */
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { fireEvent, render } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
 
 import lightTheme from '@themes/lightTheme';
 import { WelcomeAutomation } from '@screens/WelcomeAutomation';
+
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ bottom: 0 }),
+}));
 
 jest.mock('react-native-svg', () => {
   const React = require('react');
@@ -93,25 +97,43 @@ describe('WelcomeAutomation', () => {
     expect(screen.getByTestId('welcome-automation-chart')).toBeTruthy();
   });
 
-  it('ONB-02 places the shell indicator immediately before Continue', () => {
+  it('ONB-08 fills every source and chart card with an opaque white background', () => {
     const screen = renderStep();
-    const actions = screen.getByTestId('welcome-automation-actions');
-    const children = React.Children.toArray(actions.props.children) as Array<
-      React.ReactElement<{ testID: string }>
-    >;
+    const cardIds = [
+      'welcome-automation-source-bank',
+      'welcome-automation-source-card',
+      'welcome-automation-source-investments',
+      'welcome-automation-chart-card',
+    ];
 
-    expect(children.map((child) => child.props.testID)).toEqual([
-      'welcome-automation-indicator',
-      'welcome-automation-continue',
-    ]);
+    cardIds.forEach((testID) => {
+      expect(
+        StyleSheet.flatten(screen.getByTestId(testID).props.style)
+      ).toMatchObject({ backgroundColor: '#FFFFFF' });
+    });
   });
 
-  it('ONB-07 advances exactly once when Continue is pressed', () => {
-    const onNext = jest.fn();
-    const screen = renderStep(onNext);
+  it('ONB-02 keeps only the centered content inside the automation slide', () => {
+    const screen = renderStep();
 
-    fireEvent.press(screen.getByText('Continuar'));
+    expect(screen.queryByTestId('welcome-automation-actions')).toBeNull();
+    expect(screen.queryByTestId('welcome-footer')).toBeNull();
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('welcome-automation-content').props.style
+      )
+    ).toMatchObject({
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 0,
+      justifyContent: 'center',
+    });
+  });
 
-    expect(onNext).toHaveBeenCalledTimes(1);
+  it('ONB-07 does not render a local Continue action inside the slide', () => {
+    const screen = renderStep();
+
+    expect(screen.queryByText('Continuar')).toBeNull();
+    expect(screen.queryByTestId('welcome-footer-primary-button')).toBeNull();
   });
 });

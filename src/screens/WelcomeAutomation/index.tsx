@@ -2,7 +2,6 @@ import React, { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import {
-  Actions,
   ChartAmount,
   ChartAmountBadge,
   ChartCard,
@@ -10,9 +9,7 @@ import {
   ChartTitle,
   Container,
   Content,
-  ContinueContainer,
   Illustration,
-  IndicatorSlot,
   SourceCard,
   SourceLabel,
   SubscriberBadge,
@@ -21,17 +18,14 @@ import {
   Title,
 } from './styles';
 
-import Svg, { Path, Rect } from 'react-native-svg';
 import { useTheme } from 'styled-components';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 import { BankIcon } from 'phosphor-react-native/src/icons/Bank';
-import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
 import { TrendUpIcon } from 'phosphor-react-native/src/icons/TrendUp';
-
-import { Button } from '@components/Button';
+import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
 
 import { ThemeProps } from '@interfaces/theme';
-import type { WelcomeStepProps } from '@screens/WelcomeFlow';
 
 const CHART_BARS = [
   { x: 22, y: 61, height: 18 },
@@ -118,7 +112,7 @@ function AutomationIllustration({ size }: { size: number }) {
         icon={<TrendUpIcon size={iconSize} color={theme.colors.text} />}
       />
 
-      <ChartCard>
+      <ChartCard testID='welcome-automation-chart-card'>
         <ChartHeader>
           <ChartTitle>Fluxo de Caixa</ChartTitle>
           <ChartAmountBadge>
@@ -160,14 +154,18 @@ function AutomationIllustration({ size }: { size: number }) {
             strokeWidth={3}
             strokeLinecap='round'
           />
-          <Path d='M0 80 H240' stroke={theme.colors.xAxisColor} strokeWidth={1} />
+          <Path
+            d='M0 80 H240'
+            stroke={theme.colors.xAxisColor}
+            strokeWidth={1}
+          />
         </Svg>
       </ChartCard>
     </Illustration>
   );
 }
 
-export function WelcomeAutomation({ onNext, indicator }: WelcomeStepProps) {
+export function WelcomeAutomation() {
   const { width, height } = useWindowDimensions();
   const illustrationSize = Math.max(
     190,
@@ -176,7 +174,7 @@ export function WelcomeAutomation({ onNext, indicator }: WelcomeStepProps) {
 
   return (
     <Container>
-      <Content>
+      <Content testID='welcome-automation-content'>
         <AutomationIllustration size={illustrationSize} />
 
         <SubscriberBadge>
@@ -190,18 +188,6 @@ export function WelcomeAutomation({ onNext, indicator }: WelcomeStepProps) {
           categorizar transações automaticamente.
         </Subtitle>
       </Content>
-
-      <Actions testID='welcome-automation-actions'>
-        <IndicatorSlot testID='welcome-automation-indicator'>
-          {indicator}
-        </IndicatorSlot>
-
-        <ContinueContainer testID='welcome-automation-continue'>
-          <Button.Root onPress={() => onNext?.()}>
-            <Button.Text text='Continuar' />
-          </Button.Root>
-        </ContinueContainer>
-      </Actions>
     </Container>
   );
 }

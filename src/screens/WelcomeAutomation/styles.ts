@@ -29,7 +29,7 @@ export const SourceCard = styled.View<{
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.82);
+  background-color: #FFFFFF;
   shadow-color: #000;
   shadow-offset: 0px 4px;
   shadow-opacity: 0.08;
@@ -57,7 +57,7 @@ export const ChartCard = styled.View`
   height: 44%;
   padding: 14px 16px 10px;
   border-radius: 20px;
-  background-color: rgba(255, 255, 255, 0.86);
+  background-color: #FFFFFF;
   shadow-color: #000;
   shadow-offset: 0px 5px;
   shadow-opacity: 0.09;
@@ -120,20 +120,4 @@ export const Subtitle = styled.Text`
   line-height: 22px;
   text-align: center;
   color: ${({ theme }) => (theme as ThemeProps).colors.textPlaceholder};
-`;
-
-export const Actions = styled.View`
-  width: 100%;
-  padding: 0 32px 16px;
-  align-items: center;
-`;
-
-export const IndicatorSlot = styled.View`
-  width: 100%;
-  align-items: center;
-`;
-
-export const ContinueContainer = styled.View`
-  width: 100%;
-  margin-top: 12px;
 `;

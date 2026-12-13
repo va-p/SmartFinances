@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { render, fireEvent, within } from '@testing-library/react-native';
+import { act, render, fireEvent, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
 
 import lightTheme from '@themes/lightTheme';
@@ -16,8 +17,44 @@ import { Welcome } from '@screens/Welcome';
 import { WelcomeAutomation } from '@screens/WelcomeAutomation';
 import { DATABASE_CONFIGS, storageConfig } from '@database/database';
 
+const mockScrollTo = jest.fn();
+const mockNavigate = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ navigate: mockNavigate }),
+}));
+
+jest
+  .spyOn(require('react-native'), 'useWindowDimensions')
+  .mockReturnValue({ width: 320, height: 640, scale: 1, fontScale: 1 });
+
+const reanimatedMock = jest.requireMock('react-native-reanimated');
+reanimatedMock.useAnimatedScrollHandler = (handler: any) => handler.onScroll;
+reanimatedMock.default.ScrollView = React.forwardRef((props: any, ref: any) => {
+  const { ScrollView } = require('react-native');
+  React.useImperativeHandle(ref, () => ({ scrollTo: mockScrollTo }));
+  return <ScrollView {...props} />;
+});
+
 const renderWithTheme = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
+
+function settlePager(
+  screen: ReturnType<typeof renderWithTheme>,
+  contentOffsetX: number
+) {
+  fireEvent(screen.getByTestId('welcome-pager'), 'momentumScrollEnd', {
+    nativeEvent: { contentOffset: { x: contentOffsetX } },
+  });
+}
+
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = require('react-native');
+  return {
+    SafeAreaView: View,
+    useSafeAreaInsets: () => ({ bottom: 0 }),
+  };
+});
 
 jest.mock('@database/database', () => ({
   DATABASE_CONFIGS: 'config',
@@ -26,11 +63,10 @@ jest.mock('@database/database', () => ({
 
 // Stub steps: plain components, no bottom-sheet/phosphor dependencies, so the
 // shell's own behavior (bullets, navigation, extensibility) is what's tested.
-function StepOne({ onNext, indicator }: WelcomeStepProps) {
+function StepOne({ onNext }: WelcomeStepProps) {
   return (
     <View testID='step-one-layout'>
       <Text testID='step-one-marker'>Passo um</Text>
-      <View testID='step-one-indicator'>{indicator}</View>
       <TouchableOpacity testID='step-one-next' onPress={onNext}>
         <Text>Continuar</Text>
       </TouchableOpacity>
@@ -38,22 +74,14 @@ function StepOne({ onNext, indicator }: WelcomeStepProps) {
   );
 }
 
-function StepTwo({ onNext, indicator }: WelcomeStepProps) {
+function StepTwo({ onNext }: WelcomeStepProps) {
   return (
-    <>
-      <Text testID='step-two-marker'>{onNext ? 'HAS_NEXT' : 'NO_NEXT'}</Text>
-      {indicator}
-    </>
+    <Text testID='step-two-marker'>{onNext ? 'HAS_NEXT' : 'NO_NEXT'}</Text>
   );
 }
 
-function StepThree({ indicator }: WelcomeStepProps) {
-  return (
-    <>
-      <Text testID='step-three-marker'>Passo três</Text>
-      {indicator}
-    </>
-  );
+function StepThree() {
+  return <Text testID='step-three-marker'>Passo três</Text>;
 }
 
 const getBulletSelected = (
@@ -84,6 +112,9 @@ const getDashTranslateX = (
 };
 
 describe('WelcomeFlow shell', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
   // BC-09 — one bullet per step, the active step's bullet highlighted
   it('renders one bullet per step with the first bullet active', () => {
     const screen = renderWithTheme(
@@ -108,6 +139,14 @@ describe('WelcomeFlow shell', () => {
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
 
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 320, animated: true });
+    expect(getBulletSelected(screen, 0)).toBe(true);
+    expect(
+      within(screen.getByTestId('welcome-footer')).getByText('Continuar')
+    ).toBeTruthy();
+
+    settlePager(screen, 320);
+
     expect(screen.getByTestId('step-two-marker')).toBeTruthy();
     expect(getBulletSelected(screen, 0)).toBe(false);
     expect(getBulletSelected(screen, 1)).toBe(true);
@@ -121,6 +160,8 @@ describe('WelcomeFlow shell', () => {
 
     fireEvent.press(screen.getByTestId('step-one-next'));
 
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 320, animated: true });
+    settlePager(screen, 320);
     expect(screen.getByTestId('step-two-marker')).toBeTruthy();
     expect(getBulletSelected(screen, 1)).toBe(true);
   });
@@ -132,6 +173,7 @@ describe('WelcomeFlow shell', () => {
     );
 
     fireEvent.press(screen.getByTestId('step-one-next'));
+    settlePager(screen, 320);
 
     expect(screen.getByTestId('step-two-marker').props.children).toBe('NO_NEXT');
   });
@@ -153,13 +195,15 @@ describe('WelcomeFlow shell', () => {
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-2'));
 
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 640, animated: true });
+    settlePager(screen, 640);
     expect(screen.getByTestId('step-three-marker')).toBeTruthy();
     expect(getBulletSelected(screen, 2)).toBe(true);
   });
 
-  // ONB-02 — the shell injects pagination into the bounded step and the step
-  // places it after its content but immediately before its navigation action.
-  it('renders the dots inside the step slot immediately before the action', () => {
+  // ONB-02 — the single footer is fixed outside the horizontal pager, so
+  // neither dots nor actions can be dragged away with the slide content.
+  it('keeps the only dots and actions footer outside the horizontal pager', () => {
     const screen = renderWithTheme(
       <WelcomeFlow
         steps={[
@@ -169,19 +213,20 @@ describe('WelcomeFlow shell', () => {
       />
     );
 
-    const contentSlot = within(screen.getByTestId('welcome-step-content'));
-    expect(contentSlot.getByTestId('step-one-marker')).toBeTruthy();
-    expect(contentSlot.getByTestId('welcome-step-bullets-row')).toBeTruthy();
+    const pager = screen.getByTestId('welcome-pager');
+    const footer = screen.getByTestId('welcome-footer');
 
-    const layout = screen.getByTestId('step-one-layout');
-    const children = React.Children.toArray(layout.props.children) as Array<
-      React.ReactElement<{ testID: string }>
-    >;
-    expect(children.map((child) => child.props.testID)).toEqual([
-      'step-one-marker',
-      'step-one-indicator',
-      'step-one-next',
-    ]);
+    expect(within(pager).queryByTestId('welcome-footer')).toBeNull();
+    expect(within(pager).queryByTestId('welcome-step-bullets-row')).toBeNull();
+    expect(
+      within(footer).getByTestId('welcome-step-bullets-row')
+    ).toBeTruthy();
+    expect(within(footer).getByText('Continuar')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('welcome-step-content-one')).getByTestId(
+        'step-one-marker'
+      )
+    ).toBeTruthy();
   });
 
   // BC-26 — shell integration: the flow renders the reusable StepIndicator
@@ -197,12 +242,15 @@ describe('WelcomeFlow shell', () => {
     const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 320, animated: true });
+    act(() => {
+      screen.getByTestId('welcome-pager').props.onScroll({
+        contentOffset: { x: 320 },
+      });
+    });
 
     // The mock's useAnimatedStyle is non-reactive (recomputed on render, not
-    // on shared-value change): rerender so the updated shared value - set
-    // synchronously by the effect's withSpring under the mock - lands in
-    // the dash style. The expected position is active x stride (the
-    // bullet-geometry constant shared by styles and component).
+    // on shared-value change): rerender so the scroll-driven style lands.
     screen.rerender(
       <ThemeProvider theme={lightTheme}>
         <WelcomeFlow steps={steps} />
@@ -212,6 +260,12 @@ describe('WelcomeFlow shell', () => {
     expect(getDashTranslateX(screen)).toBe(STEP_DASH_STRIDE);
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-2'));
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 640, animated: true });
+    act(() => {
+      screen.getByTestId('welcome-pager').props.onScroll({
+        contentOffset: { x: 640 },
+      });
+    });
     screen.rerender(
       <ThemeProvider theme={lightTheme}>
         <WelcomeFlow steps={steps} />
@@ -219,6 +273,43 @@ describe('WelcomeFlow shell', () => {
     );
 
     expect(getDashTranslateX(screen)).toBe(2 * STEP_DASH_STRIDE);
+  });
+
+  it('expands the dash from a horizontal swipe and settles the active step', () => {
+    const steps = [
+      { key: 'one', Component: StepOne },
+      { key: 'two', Component: StepTwo },
+      { key: 'three', Component: StepThree },
+    ];
+    const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
+    const pager = screen.getByTestId('welcome-pager');
+
+    act(() => {
+      pager.props.onScroll({
+        contentOffset: { x: 160 },
+      });
+    });
+    screen.rerender(
+      <ThemeProvider theme={lightTheme}>
+        <WelcomeFlow steps={steps} />
+      </ThemeProvider>
+    );
+
+    expect(
+      StyleSheet.flatten(screen.getByTestId('welcome-step-dash').props.style)
+    ).toMatchObject({ width: 8 });
+
+    act(() => {
+      pager.props.onScroll({
+        contentOffset: { x: 320 },
+      });
+    });
+    fireEvent(pager, 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: 320 } },
+    });
+
+    expect(getBulletSelected(screen, 1)).toBe(true);
+    expect(getDashTranslateX(screen)).toBe(STEP_DASH_STRIDE);
   });
 
   // ONB-01 — brand intro, subscriber education, then currency + auth.
@@ -245,9 +336,11 @@ describe('WelcomeFlow shell', () => {
     ).toMatchObject({ position: 'absolute', top: 8, right: 16 });
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
+    settlePager(screen, 320);
     expect(screen.getByText('Pular')).toBeTruthy();
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-2'));
+    settlePager(screen, 640);
     expect(screen.queryByText('Pular')).toBeNull();
   });
 
@@ -260,7 +353,9 @@ describe('WelcomeFlow shell', () => {
     const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
 
     fireEvent.press(screen.getByText('Pular'));
+    settlePager(screen, 640);
 
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 640, animated: true });
     expect(screen.getByTestId('step-three-marker')).toBeTruthy();
     expect(storageConfig.set).toHaveBeenCalledWith(
       `${DATABASE_CONFIGS}.skipWelcomeScreen`,
@@ -277,8 +372,11 @@ describe('WelcomeFlow shell', () => {
     const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
+    settlePager(screen, 320);
     fireEvent.press(screen.getByText('Pular'));
+    settlePager(screen, 640);
 
+    expect(mockScrollTo).toHaveBeenCalledWith({ x: 640, animated: true });
     expect(screen.getByTestId('step-three-marker')).toBeTruthy();
     expect(storageConfig.set).toHaveBeenCalledWith(
       `${DATABASE_CONFIGS}.skipWelcomeScreen`,
@@ -286,24 +384,58 @@ describe('WelcomeFlow shell', () => {
     );
   });
 
-  // ONB-02/07 — the real intro renders injected dots before Continue and
-  // Continue advances through onNext without requiring anything else.
-  it('places dots before the real Welcome Continue and advances through onNext', () => {
-    const onNext = jest.fn();
-    const screen = renderWithTheme(
-      <Welcome onNext={onNext} indicator={<Text>dots</Text>} />
+  it('ONB-11 switches the fixed footer to auth actions only after reaching BaseCurrency', () => {
+    const steps = [
+      { key: 'one', Component: StepOne },
+      { key: 'two', Component: StepTwo },
+      { key: 'three', Component: StepThree },
+    ];
+    const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
+
+    expect(
+      within(screen.getByTestId('welcome-footer')).getByText('Continuar')
+    ).toBeTruthy();
+    expect(screen.queryByText('Criar uma conta')).toBeNull();
+    expect(screen.queryByText('Já tenho conta / Login')).toBeNull();
+
+    settlePager(screen, 640);
+
+    expect(screen.getByText('Criar uma conta')).toBeTruthy();
+    expect(screen.getByText('Já tenho conta / Login')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Criar uma conta'));
+    expect(mockNavigate).toHaveBeenCalledWith('/signUp');
+
+    fireEvent.press(screen.getByText('Já tenho conta / Login'));
+    expect(mockNavigate).toHaveBeenCalledWith('/signIn');
+    expect(storageConfig.set).toHaveBeenCalledWith(
+      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
+      true
     );
-    const actions = screen.getByTestId('welcome-actions');
-    const children = React.Children.toArray(actions.props.children) as Array<
-      React.ReactElement<{ testID: string }>
-    >;
+  });
 
-    expect(children.map((child) => child.props.testID)).toEqual([
-      'welcome-indicator',
-      'welcome-continue',
-    ]);
+  it('keeps the real Welcome content free of a local footer', () => {
+    const screen = renderWithTheme(<Welcome />);
 
-    fireEvent.press(screen.getByText('Continuar'));
-    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('welcome-footer')).toBeNull();
+    expect(screen.queryByText('Continuar')).toBeNull();
+    expect(
+      StyleSheet.flatten(screen.getByTestId('welcome-content').props.style)
+    ).toMatchObject({
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 0,
+      justifyContent: 'center',
+    });
+    expect(
+      StyleSheet.flatten(screen.getByText(/Controle suas/).props.style)
+    ).toMatchObject({
+      fontFamily: lightTheme.fonts.bold,
+      fontSize: 28,
+      lineHeight: 36,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByText('simples').props.style)
+    ).toMatchObject({ color: '#FFA500' });
   });
 });

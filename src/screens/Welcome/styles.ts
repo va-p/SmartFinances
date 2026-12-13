@@ -8,6 +8,13 @@ type TitleProps = {
 export const Container = styled.KeyboardAvoidingView`
   flex: 1;
   align-items: center;
+  justify-content: flex-start;
+`;
+
+export const Content = styled.View`
+  flex: 1;
+  width: 100%;
+  align-items: center;
   justify-content: center;
 `;
 
@@ -31,26 +38,11 @@ export const LogoText = styled.Text`
 `;
 
 export const Title = styled.Text<TitleProps>`
-  font-family: ${({ theme }) => (theme as ThemeProps).fonts.regular};
-  font-size: 24px;
+  font-family: ${({ theme }) => (theme as ThemeProps).fonts.bold};
+  font-size: 28px;
+  line-height: 36px;
   text-align: center;
   margin-bottom: 32px;
   color: ${({ theme, primary = false }) =>
-    primary
-      ? (theme as ThemeProps).colors.primary
-      : (theme as ThemeProps).colors.text};
-`;
-
-export const Actions = styled.View`
-  width: 100%;
-  align-items: center;
-`;
-
-export const IndicatorSlot = styled.View`
-  width: 100%;
-  align-items: center;
-`;
-
-export const ButtonContainer = styled.View`
-  margin-top: 32px;
+    primary ? '#FFA500' : (theme as ThemeProps).colors.text};
 `;

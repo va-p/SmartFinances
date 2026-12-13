@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { render, fireEvent, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -145,6 +146,56 @@ describe('StepIndicator', () => {
       </ThemeProvider>
     );
 
+    expect(getDashTranslateX(screen)).toBe(STEP_DASH_STRIDE);
+  });
+
+  it('expands and moves the dash from continuous scroll progress', () => {
+    const scrollX = { value: 0 };
+    const screen = renderWithTheme(
+      <StepIndicator
+        count={3}
+        active={0}
+        onSelect={jest.fn()}
+        scrollX={scrollX as any}
+        pageWidth={320}
+      />
+    );
+    const getStyle = () =>
+      StyleSheet.flatten(screen.getByTestId('step-dash').props.style);
+
+    expect(getStyle()).toMatchObject({ width: 24 });
+    expect(getDashTranslateX(screen)).toBe(0);
+
+    scrollX.value = 160;
+    screen.rerender(
+      <ThemeProvider theme={lightTheme}>
+        <StepIndicator
+          count={3}
+          active={0}
+          onSelect={jest.fn()}
+          scrollX={scrollX as any}
+          pageWidth={320}
+        />
+      </ThemeProvider>
+    );
+
+    expect(getStyle()).toMatchObject({ width: 8 });
+    expect(getDashTranslateX(screen)).toBe(20);
+
+    scrollX.value = 320;
+    screen.rerender(
+      <ThemeProvider theme={lightTheme}>
+        <StepIndicator
+          count={3}
+          active={1}
+          onSelect={jest.fn()}
+          scrollX={scrollX as any}
+          pageWidth={320}
+        />
+      </ThemeProvider>
+    );
+
+    expect(getStyle()).toMatchObject({ width: 24 });
     expect(getDashTranslateX(screen)).toBe(STEP_DASH_STRIDE);
   });
 });

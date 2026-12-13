@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { render, fireEvent, act } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -15,16 +16,14 @@ import { storageConfig, DATABASE_CONFIGS } from '@database/database';
 
 import { CurrencyProps } from '@interfaces/currencies';
 
-// The step's auth actions navigate through the router; mock it so the
-// terminal-step behavior stays assertable.
-jest.mock('expo-router', () => {
-  const navigate = jest.fn();
 
-  return { useRouter: () => ({ navigate }), navigateMock: navigate };
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = require('react-native');
+  return {
+    SafeAreaView: View,
+    useSafeAreaInsets: () => ({ bottom: 0 }),
+  };
 });
-
-const navigateMock = () =>
-  jest.requireMock('expo-router').navigateMock as jest.Mock;
 
 jest.mock('@database/database', () => {
   const set = jest.fn();
@@ -108,6 +107,26 @@ describe('WelcomeBaseCurrency step', () => {
 
     expect(screen.getByText(/definir qual a moeda padrão/i)).toBeTruthy();
     expect(screen.getAllByText('Brazilian Real').length).toBeGreaterThanOrEqual(1);
+    expect(
+      StyleSheet.flatten(screen.getByText(/Escolha sua/).props.style)
+    ).toMatchObject({
+      fontFamily: lightTheme.fonts.bold,
+      fontSize: 28,
+      lineHeight: 36,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByText('moeda').props.style)
+    ).toMatchObject({ color: '#FFA500' });
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('welcome-base-currency-content').props.style
+      )
+    ).toMatchObject({
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 0,
+      justifyContent: 'center',
+    });
   });
 
   // BC-12 — the selection trigger presents the shared sheet
@@ -155,53 +174,21 @@ describe('WelcomeBaseCurrency step', () => {
     expect(screen.getAllByText('US Dollar').length).toBe(2);
   });
 
-  // ONB-10/11 — auth actions keep the selected currency and persist the
-  // welcome skip before each navigation.
-  it('persists the welcome skip before navigating to sign in and sign up', () => {
+  it('ONB-10 keeps the currency selector without local auth actions', () => {
     const screen = renderWithTheme(<WelcomeBaseCurrency />);
-    const setMock = storageConfig.set as jest.Mock;
 
-    fireEvent.press(screen.getByText('Login'));
-    expect(setMock).toHaveBeenCalledWith(
-      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
-      true
-    );
-    expect(navigateMock()).toHaveBeenCalledWith('/signIn');
-    expect(setMock.mock.invocationCallOrder[0]).toBeLessThan(
-      navigateMock().mock.invocationCallOrder[0]
-    );
-
-    fireEvent.press(screen.getByText('Criar uma conta'));
-    expect(setMock).toHaveBeenNthCalledWith(
-      2,
-      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
-      true
-    );
-    expect(navigateMock()).toHaveBeenCalledWith('/signUp');
-    expect(setMock.mock.invocationCallOrder[1]).toBeLessThan(
-      navigateMock().mock.invocationCallOrder[1]
-    );
-
+    expect(screen.queryByText('Criar uma conta')).toBeNull();
+    expect(screen.queryByText('Já tenho conta / Login')).toBeNull();
     expect(useUserConfigs.getState().baseCurrency).toEqual(brl);
-    expect(setMock).not.toHaveBeenCalledWith(
-      `${DATABASE_CONFIGS}.baseCurrency`,
-      expect.anything()
-    );
+    expect(storageConfig.set).not.toHaveBeenCalled();
   });
 
-  it('ONB-02 places the supplied dots immediately before the auth buttons', () => {
-    const screen = renderWithTheme(
-      <WelcomeBaseCurrency indicator={<Text>dots</Text>} />
-    );
-    const actions = screen.getByTestId('welcome-base-currency-actions');
-    const children = React.Children.toArray(actions.props.children) as Array<
-      React.ReactElement<{ testID: string }>
-    >;
+  it('ONB-02 does not render dots or a footer inside the currency slide', () => {
+    const screen = renderWithTheme(<WelcomeBaseCurrency />);
 
-    expect(children.map((child) => child.props.testID)).toEqual([
-      'welcome-base-currency-indicator',
-      'welcome-base-currency-auth-buttons',
-    ]);
+    expect(screen.queryByTestId('welcome-base-currency-actions')).toBeNull();
+    expect(screen.queryByTestId('welcome-footer')).toBeNull();
+    expect(screen.queryByTestId('welcome-step-bullets-row')).toBeNull();
   });
 
   // BC-08 — the flow starts with the brand/intro step and ends with this
