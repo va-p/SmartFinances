@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 import React from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert } from 'react-native';
 
 import { fireEvent, render } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -38,18 +39,16 @@ jest.mock('@shopify/flash-list', () => {
   const React = require('react');
   const { View } = require('react-native');
 
+  function renderListEmpty(ListEmptyComponent: any) {
+    if (!ListEmptyComponent) return null;
+    if (typeof ListEmptyComponent === 'function') {
+      return <ListEmptyComponent />;
+    }
+    return ListEmptyComponent;
+  }
+
   function FlashList({ data = [], ListEmptyComponent }: any) {
-    return (
-      <View>
-        {data.length === 0 && ListEmptyComponent ? (
-          typeof ListEmptyComponent === 'function' ? (
-            <ListEmptyComponent />
-          ) : (
-            ListEmptyComponent
-          )
-        ) : null}
-      </View>
-    );
+    return <View>{data.length === 0 ? renderListEmpty(ListEmptyComponent) : null}</View>;
   }
 
   return { FlashList };
@@ -199,9 +198,10 @@ jest.mock('@components/Modals/ModalViewWithoutHeader', () => {
   const { View } = require('react-native');
 
   function ModalViewWithoutHeader({ children, bottomSheetRef }: any) {
-    React.useEffect(() => {
-      bottomSheetRef.current = { present: mockPresent, dismiss: mockDismiss };
-    }, [bottomSheetRef]);
+    React.useImperativeHandle(bottomSheetRef, () => ({
+      present: mockPresent,
+      dismiss: mockDismiss,
+    }));
     return <View>{children}</View>;
   }
 

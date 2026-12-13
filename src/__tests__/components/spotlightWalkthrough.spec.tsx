@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow, react/function-component-definition */
 import React from 'react';
 
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
 
 import lightTheme from '@themes/lightTheme';
@@ -112,6 +113,45 @@ describe('SpotlightWalkthrough', () => {
     fireEvent.press(screen.getByText('Pular'));
 
     expect(props.onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it('ONB-26 remeasures the target and recomputes the even-odd path after layout changes', async () => {
+    let measurement = [30, 120, 60, 60];
+    const measureInWindow = jest.fn((callback: any) => {
+      callback(...measurement);
+    });
+    const targets = {
+      category: { current: { measureInWindow } },
+    };
+    const { screen } = renderTour(2, { targets });
+    const overlay = screen.getByTestId('spotlight-overlay');
+
+    fireEvent(overlay, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } },
+    });
+
+    await waitFor(() => {
+      expect(measureInWindow).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('spotlight-dimmer').props.d).toBe(
+        'M0 0 H360 V640 H0 Z M30 150 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0 Z'
+      );
+    });
+
+    measurement = [50, 160, 80, 80];
+
+    fireEvent(overlay, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 700 } },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('spotlight-dimmer').props.d).toBe(
+        'M0 0 H400 V700 H0 Z M50 200 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z'
+      );
+    });
+    expect(measureInWindow.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
   it('ONB-24 emphasizes the transaction type and default Carteira terms', () => {

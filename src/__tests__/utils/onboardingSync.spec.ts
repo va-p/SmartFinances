@@ -80,4 +80,22 @@ describe('syncWelcomeScreenPreference', () => {
     expect(localWriteMock).toHaveBeenCalledTimes(1);
     expect(patchMock).not.toHaveBeenCalled();
   });
+
+  it('ONB-34 retries the exact patch on the next hydration while the server still reports false', async () => {
+    patchMock
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ status: 200 });
+    const user = { id: 'user-retry', skip_welcome_screen: false };
+
+    await syncWelcomeScreenPreference(user);
+    await syncWelcomeScreenPreference(user);
+
+    expect(localWriteMock).toHaveBeenCalledTimes(2);
+    expect(patchMock).toHaveBeenCalledTimes(2);
+    expect(patchMock).toHaveBeenNthCalledWith(
+      2,
+      'user/user-retry/configs',
+      { skip_welcome_screen: true }
+    );
+  });
 });

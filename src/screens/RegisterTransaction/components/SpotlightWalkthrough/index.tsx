@@ -74,12 +74,12 @@ export function SpotlightWalkthrough({
     const target = targets[currentStep.key]?.current;
     const overlay = overlayRef.current as SpotlightTargetRef | null;
 
-    if (!target?.measureInWindow || !overlay?.measureInWindow) {
+    if (!target?.measureInWindow) {
       setTargetRect(null);
       return;
     }
 
-    overlay.measureInWindow((overlayX, overlayY) => {
+    const measureWithOrigin = (overlayX = 0, overlayY = 0) => {
       target.measureInWindow?.((x, y, width, height) => {
         setTargetRect(
           normalizeSpotlightRect(
@@ -93,13 +93,17 @@ export function SpotlightWalkthrough({
           )
         );
       });
-    });
+    };
+
+    measureWithOrigin();
+    overlay?.measureInWindow?.(measureWithOrigin);
   }, [currentStep.key, targets, viewport]);
 
   useEffect(() => {
     if (!visible) return undefined;
 
     setTargetRect(null);
+    measureTarget();
     const frame = requestAnimationFrame(measureTarget);
     return () => cancelAnimationFrame(frame);
   }, [

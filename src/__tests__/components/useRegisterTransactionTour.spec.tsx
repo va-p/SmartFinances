@@ -75,6 +75,17 @@ describe('useRegisterTransactionTour', () => {
     expect(screen.getByTestId('tour-step').props.children).toBe(0);
   });
 
+  it('storage edge case keeps manual replay usable without a user ID', () => {
+    const screen = render(<TourHarness userId='' isCreateMode={false} />);
+
+    fireEvent.press(screen.getByText('manual'));
+    expect(screen.getByTestId('tour-visible').props.children).toBe('true');
+
+    fireEvent.press(screen.getByText('finish'));
+    expect(markCompletedMock).toHaveBeenCalledWith('');
+    expect(screen.getByTestId('tour-visible').props.children).toBe('false');
+  });
+
   it('ONB-27/28 advances to account and persists completion on finish and skip', () => {
     const screen = render(<TourHarness userId='user-42' isCreateMode />);
 

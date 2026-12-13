@@ -100,4 +100,25 @@ describe('onboardingStorage', () => {
     expect(getBooleanMock).not.toHaveBeenCalled();
     expect(setMock).not.toHaveBeenCalled();
   });
+
+  it('storage edge case treats an unavailable MMKV read as not completed without throwing', () => {
+    getBooleanMock.mockImplementation(() => {
+      throw new Error('MMKV unavailable');
+    });
+
+    expect(hasCompletedRegisterTransactionTour('user-1')).toBe(false);
+  });
+
+  it('storage edge case absorbs an unavailable MMKV write without a fallback key', () => {
+    setMock.mockImplementation(() => {
+      throw new Error('MMKV unavailable');
+    });
+
+    expect(() => markRegisterTransactionTourCompleted('user-1')).not.toThrow();
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(setMock).toHaveBeenCalledWith(
+      'config.registerTransactionTourCompleted.user-1',
+      true
+    );
+  });
 });

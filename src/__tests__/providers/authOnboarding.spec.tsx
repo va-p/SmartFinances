@@ -141,4 +141,24 @@ describe('AuthProvider welcome preference hydration', () => {
     );
     expect(alertSpy).not.toHaveBeenCalled();
   });
+
+  it('ONB-34 retries the remote preference on the next authentication with a false DTO', async () => {
+    (api.patch as jest.Mock)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ status: 200 });
+    const screen = renderProvider();
+
+    fireEvent.press(screen.getByText('Entrar'));
+    expect(await screen.findByText('ada@example.com')).toBeTruthy();
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(1));
+
+    fireEvent.press(screen.getByText('Entrar'));
+    await waitFor(() => expect(api.patch).toHaveBeenCalledTimes(2));
+    expect(api.patch).toHaveBeenNthCalledWith(
+      2,
+      'user/user-1/configs',
+      { skip_welcome_screen: true }
+    );
+    expect(screen.getByText('signed-in')).toBeTruthy();
+  });
 });

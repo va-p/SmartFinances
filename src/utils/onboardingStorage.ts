@@ -20,13 +20,21 @@ function getRegisterTransactionTourKey(userId: string): string {
 export function hasCompletedRegisterTransactionTour(userId: string): boolean {
   if (!userId) return false;
 
-  return (
-    storageConfig.getBoolean(getRegisterTransactionTourKey(userId)) ?? false
-  );
+  try {
+    return (
+      storageConfig.getBoolean(getRegisterTransactionTourKey(userId)) ?? false
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function markRegisterTransactionTourCompleted(userId: string): void {
   if (!userId) return;
 
-  storageConfig.set(getRegisterTransactionTourKey(userId), true);
+  try {
+    storageConfig.set(getRegisterTransactionTourKey(userId), true);
+  } catch {
+    // Manual replay remains available when MMKV is unavailable.
+  }
 }

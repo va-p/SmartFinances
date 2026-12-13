@@ -355,7 +355,7 @@ T8 → T9 → T10
 
 **Tests**: unit + component integration
 **Gate**: build
-**Status**: ⏳ Pending
+**Status**: ✅ Complete — 116/116 tests passed; backend build + 5 tests; scoped lint clean
 **Commit**: `fix(onboarding): harden preference recovery`
 
 ---
