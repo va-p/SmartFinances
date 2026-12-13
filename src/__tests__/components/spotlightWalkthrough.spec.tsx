@@ -72,6 +72,9 @@ describe('SpotlightWalkthrough', () => {
     expect(screen.getByTestId('spotlight-dimmer').props.fill).toBe(
       'rgba(0, 0, 0, 0.7)'
     );
+    expect(screen.getByTestId('spotlight-dimmer').props.fillRule).toBe(
+      'evenodd'
+    );
   });
 
   it('ONB-27 shows X de 4 and Próximo on steps 1 through 3', () => {
@@ -84,6 +87,7 @@ describe('SpotlightWalkthrough', () => {
         </ThemeProvider>
       );
       expect(screen.getByText(`${index + 1} de 4`)).toBeTruthy();
+      expect(screen.getByText('Pular')).toBeTruthy();
       expect(screen.getByText('Próximo')).toBeTruthy();
     });
 
@@ -95,6 +99,7 @@ describe('SpotlightWalkthrough', () => {
     const { screen, props } = renderTour(3);
 
     expect(screen.getByText('4 de 4')).toBeTruthy();
+    expect(screen.getByText('Pular')).toBeTruthy();
     expect(screen.queryByText('Próximo')).toBeNull();
 
     fireEvent.press(screen.getByText('Entendi'));

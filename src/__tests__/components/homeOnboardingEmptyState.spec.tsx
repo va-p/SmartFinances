@@ -54,6 +54,11 @@ describe('OnboardingEmptyState', () => {
     ).toBeTruthy();
     expect(screen.getByText('Premium')).toBeTruthy();
     expect(screen.getByText('Conectar instituição >')).toBeTruthy();
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('home-onboarding-premium-badge').props.style
+      )
+    ).toMatchObject({ position: 'absolute', top: 18, right: 18 });
   });
 
   it('ONB-13 applies the subtle amber border and literal #FFA500 button color', () => {

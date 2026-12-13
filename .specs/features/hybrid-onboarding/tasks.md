@@ -65,6 +65,12 @@ T4 → T5 → T6
 T6 → T7 → T8
 ```
 
+### Phase 5: Independent Verification Fixes
+
+```
+T8 → T9 → T10
+```
+
 ---
 
 ## Task Breakdown
@@ -298,15 +304,72 @@ T6 → T7 → T8
 
 ---
 
+### T9: Close verification precision and transaction-integrity gaps
+
+**What**: Prove submission with the tour active, keep the pre-existing ITC CREDIT scenario explicit, type the new input mocks and assert exact layout/icon/dimmer controls required by the verifier.
+**Where**: `src/__tests__/screens/registerTransactionTour.spec.tsx`
+**Depends on**: T8
+**Reuses**: Existing ITC fixture, WelcomeAutomation/Home/WelcomeFlow and Spotlight suites
+**Requirement**: ONB-03, ONB-08, ONB-15, ONB-20, ONB-25, ONB-27, ONB-30
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+
+- [ ] ITC-09 selects CREDIT explicitly and keeps its original positive `40` outcome; the tour test submits while visible with the expected unchanged payload.
+- [ ] No new implicit-any remains in the new test mocks.
+- [ ] Pular top-right, Phosphor icons/connectors, Premium top-right, `isError+undefined`, `fillRule='evenodd'` and Pular on every step have literal assertions.
+- [ ] Gate passes: all 15 frontend suites and targeted diagnostics for the new test.
+- [ ] Test count and deltas are recorded without deleting cases.
+
+**Tests**: unit + component integration
+**Gate**: full
+**Status**: ✅ Complete — 110/110 tests passed; new suite diagnostics clean
+**Commit**: `test(onboarding): close verification precision gaps`
+
+---
+
+### T10: Harden storage recovery, retry and spotlight remeasurement
+
+**What**: Keep the tour usable when MMKV throws, prove the next-auth remote retry and prove target remeasurement after viewport/layout changes.
+**Where**: `src/utils/onboardingStorage.ts`
+**Depends on**: T9
+**Reuses**: `onboardingSync`, AuthProvider harness, SpotlightWalkthrough measurement path
+**Requirement**: ONB-26, ONB-34, storage-unavailable Edge Case
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+
+- [ ] Tour read/write MMKV exceptions resolve to safe defaults without blocking manual replay or writing a shared key.
+- [ ] Failure followed by a later authentication with false performs the second exact PATCH.
+- [ ] Two different target/window measurements produce updated even-odd paths after layout changes.
+- [ ] Gate passes: full frontend gate, backend build/auth tests and no new diagnostics.
+- [ ] Test count and sensor-relevant assertions are recorded without deleting cases.
+
+**Tests**: unit + component integration
+**Gate**: build
+**Status**: ⏳ Pending
+**Commit**: `fix(onboarding): harden preference recovery`
+
+---
+
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 Phase 1: T1 → T2
 Phase 2: T2 → T3 → T4
 Phase 3: T4 → T5 → T6
 Phase 4: T6 → T7 → T8
+Phase 5: T8 → T9 → T10
 ```
 
 Execution is strictly sequential in the main context. Eight tasks fit one task-budgeted batch, so no batch worker sub-agents are needed. After T8, a fresh independent Verifier runs automatically, including the spec-anchored check and discrimination sensor.
@@ -325,6 +388,8 @@ Execution is strictly sequential in the main context. Eight tasks fit one task-b
 | T6 | One Home integration | ✅ Granular |
 | T7 | One spotlight component family | ✅ Cohesive UI/geometry |
 | T8 | One RegisterTransaction integration | ✅ Granular |
+| T9 | One verification-integrity fix set | ✅ Cohesive test-only fixes |
+| T10 | One storage/retry recovery contract + measurement proof | ✅ Cohesive recovery fixes |
 
 ---
 
@@ -340,6 +405,8 @@ Execution is strictly sequential in the main context. Eight tasks fit one task-b
 | T6 | T5 | T5 → T6 | ✅ Match |
 | T7 | T6 | Phase 3 → Phase 4 | ✅ Match |
 | T8 | T7 | T7 → T8 | ✅ Match |
+| T9 | T8 | T8 → T9 | ✅ Match |
+| T10 | T9 | T9 → T10 | ✅ Match |
 
 ---
 
@@ -355,3 +422,5 @@ Execution is strictly sequential in the main context. Eight tasks fit one task-b
 | T6 | Home integration | unit + component integration | unit + component integration | ✅ OK |
 | T7 | Tour hook/component/geometry | unit + component integration | unit + component integration | ✅ OK |
 | T8 | RegisterTransaction integration | unit + component integration | unit + component integration | ✅ OK |
+| T9 | Verification fixtures and assertions | unit + component integration | unit + component integration | ✅ OK |
+| T10 | Storage helpers + sync/measurement integration | unit + component integration | unit + component integration | ✅ OK |

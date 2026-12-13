@@ -281,7 +281,8 @@ describe('Home actionable onboarding', () => {
     expect(screen.queryByTestId('home-onboarding-empty-state')).toBeNull();
   });
 
-  it('ONB-20 suppresses onboarding when the global query fails', () => {
+  it('ONB-20 suppresses onboarding when the global query fails without data', () => {
+    mockTransactions = undefined;
     mockIsError = true;
     const screen = renderHome();
 

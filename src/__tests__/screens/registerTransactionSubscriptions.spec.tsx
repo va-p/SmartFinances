@@ -211,7 +211,25 @@ jest.mock(
 );
 jest.mock(
   '@components/TransactionListItem/components/TransactionTypeButton',
-  () => ({ TransactionTypeButton: () => null })
+  () => {
+    const React = require('react');
+    const { Text, TouchableOpacity } = require('react-native');
+    return {
+      TransactionTypeButton: ({ buttons, setSelectedTab }: any) => (
+        <>
+          {buttons.map((button: any, index: number) => (
+            <TouchableOpacity
+              key={button.title}
+              testID={`transaction-type-tab-${index}`}
+              onPress={() => setSelectedTab(index)}
+            >
+              <Text>{button.title}</Text>
+            </TouchableOpacity>
+          ))}
+        </>
+      ),
+    };
+  }
 );
 jest.mock(
   '@screens/RegisterTransaction/components/TagListItemRegisterTransaction',
@@ -596,6 +614,7 @@ describe('RegisterTransaction imported transaction currency', () => {
 
   it('ITC-09 includes the effective code on plain create and keeps no-conversion fields null', async () => {
     const screen = renderEditor();
+    fireEvent.press(screen.getByTestId('transaction-type-tab-0'));
     fireEvent.changeText(screen.getByTestId('input-description'), 'Cinema');
     fireEvent.changeText(screen.getByTestId('input-amount'), '40');
     fireEvent.press(screen.getByTestId('select-synced-account'));
@@ -607,9 +626,7 @@ describe('RegisterTransaction imported transaction currency', () => {
 
     await waitFor(() => expect(mockCreateTransaction).toHaveBeenCalledTimes(1));
     expect(mockCreateTransaction.mock.calls[0][0]).toMatchObject({
-      // Create mode defaults to DEBIT, so plain expenses are persisted negative.
-      amount: -40,
-      type: 'DEBIT',
+      amount: 40,
       amount_in_account_currency: null,
       exchange_rate: null,
       currency_id: 1,

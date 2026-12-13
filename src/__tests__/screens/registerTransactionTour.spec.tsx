@@ -30,8 +30,9 @@ jest.mock(
     const { View } = require('react-native');
     return {
       SpotlightWalkthrough: (props: any) => {
+        const { visible } = props;
         mockTourProps = props;
-        return props.visible ? <View testID='register-tour-overlay' /> : null;
+        return visible ? <View testID='register-tour-overlay' /> : null;
       },
     };
   }
@@ -48,12 +49,8 @@ jest.mock('@gorhom/bottom-sheet', () => {
     }));
     return <ScrollView {...props} />;
   });
-  class BottomSheetModal extends React.Component {
-    present() {}
-    dismiss() {}
-    render() {
-      return <View>{this.props.children}</View>;
-    }
+  function BottomSheetModal() {
+    return null;
   }
 
   return {
@@ -177,7 +174,7 @@ jest.mock('@components/Form/ControlledInputValue', () => {
       <Controller
         control={control}
         name={name}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value } }: any) => (
           <TextInput
             testID={`input-${name}`}
             onChangeText={onChange}
@@ -197,7 +194,7 @@ jest.mock('@components/Form/ControlledInputWithIcon', () => {
       <Controller
         control={control}
         name={name}
-        render={({ field: { onChange, value } }) => (
+        render={({ field: { onChange, value } }: any) => (
           <TextInput
             testID={`input-${name}`}
             onChangeText={onChange}
@@ -312,9 +309,9 @@ describe('RegisterTransaction spotlight integration', () => {
 
     expect(mockTourProps.visible).toBe(true);
     expect(mockTourProps.stepIndex).toBe(0);
-    expect(
-          REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key
-        ).toBe('type');
+    expect(REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key).toBe(
+      'type'
+    );
     expect(mockScrollToEnd).toHaveBeenCalledWith({ animated: false });
   });
 
@@ -363,17 +360,17 @@ describe('RegisterTransaction spotlight integration', () => {
     renderEditor();
 
     act(() => mockTourProps.onNext());
-    expect(
-          REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key
-        ).toBe('amount');
+    expect(REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key).toBe(
+      'amount'
+    );
     act(() => mockTourProps.onNext());
-    expect(
-          REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key
-        ).toBe('category');
+    expect(REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key).toBe(
+      'category'
+    );
     act(() => mockTourProps.onNext());
-    expect(
-          REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key
-        ).toBe('account');
+    expect(REGISTER_TRANSACTION_TOUR_STEPS[mockTourProps.stepIndex].key).toBe(
+      'account'
+    );
 
     act(() => mockTourProps.onFinish());
     expect(markCompletedMock).toHaveBeenCalledWith('user-1');
@@ -405,13 +402,16 @@ describe('RegisterTransaction spotlight integration', () => {
     expect(mockScrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
   });
 
-  it('ONB-30 preserves form submission and its DEBIT payload while the tour module is wired', async () => {
-    hasCompletedMock.mockReturnValue(true);
+  it('ONB-30 preserves form submission and its DEBIT payload while the tour is active', async () => {
     const screen = renderEditor();
+    expect(mockTourProps.visible).toBe(true);
 
     fireEvent.press(screen.getByTestId('select-category'));
     fireEvent.changeText(screen.getByTestId('input-description'), 'Mercado');
     fireEvent.changeText(screen.getByTestId('input-amount'), '12.50');
+    act(() => mockTourProps.onNext());
+    expect(mockTourProps.visible).toBe(true);
+    expect(mockTourProps.stepIndex).toBe(1);
     fireEvent.press(screen.getByTestId('submit-transaction'));
 
     await waitFor(() => expect(mockCreateTransaction).toHaveBeenCalledTimes(1));

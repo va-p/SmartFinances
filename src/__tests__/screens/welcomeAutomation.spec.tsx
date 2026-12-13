@@ -20,13 +20,25 @@ jest.mock('react-native-svg', () => {
   };
 });
 
-jest.mock('phosphor-react-native/src/icons/Bank', () => ({ BankIcon: () => null }));
-jest.mock('phosphor-react-native/src/icons/CreditCard', () => ({
-  CreditCardIcon: () => null,
-}));
-jest.mock('phosphor-react-native/src/icons/TrendUp', () => ({
-  TrendUpIcon: () => null,
-}));
+jest.mock('phosphor-react-native/src/icons/Bank', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return { BankIcon: () => <Text testID='welcome-bank-icon'>bank-icon</Text> };
+});
+jest.mock('phosphor-react-native/src/icons/CreditCard', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    CreditCardIcon: () => <Text testID='welcome-card-icon'>card-icon</Text>,
+  };
+});
+jest.mock('phosphor-react-native/src/icons/TrendUp', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  return {
+    TrendUpIcon: () => <Text testID='welcome-trend-icon'>trend-icon</Text>,
+  };
+});
 
 const renderStep = (onNext = jest.fn(), indicator = <Text>dots</Text>) =>
   render(
@@ -68,7 +80,15 @@ describe('WelcomeAutomation', () => {
     expect(
       screen.getByTestId('welcome-automation-source-investments')
     ).toBeTruthy();
-    expect(screen.getByTestId('welcome-automation-connectors')).toBeTruthy();
+    expect(screen.getByTestId('welcome-bank-icon')).toBeTruthy();
+    expect(screen.getByTestId('welcome-card-icon')).toBeTruthy();
+    expect(screen.getByTestId('welcome-trend-icon')).toBeTruthy();
+
+    const connectors = screen.getByTestId('welcome-automation-connectors');
+    expect(connectors.props.children[0].props.d).toBe(
+      'M160 82 L160 181 M60 137 C60 168 95 164 120 181 M260 137 C260 168 225 164 200 181'
+    );
+    expect(connectors.props.children[0].props.strokeDasharray).toBe('6 6');
     expect(screen.getByTestId('welcome-automation-chart')).toBeTruthy();
   });
 

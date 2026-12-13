@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { render, fireEvent, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -240,6 +240,9 @@ describe('WelcomeFlow shell', () => {
     const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
 
     expect(screen.getByText('Pular')).toBeTruthy();
+    expect(
+      StyleSheet.flatten(screen.getByTestId('welcome-skip').props.style)
+    ).toMatchObject({ position: 'absolute', top: 8, right: 16 });
 
     fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
     expect(screen.getByText('Pular')).toBeTruthy();
