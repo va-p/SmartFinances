@@ -62,6 +62,29 @@ Required pattern:
 
 ---
 
+## Expanding Dots Pagination Animation
+
+All pagination bullet indicators in the application **MUST use the shared Expanding Dots behavior**. Do not implement static or instantly switching active dots in individual screens.
+
+Reference implementations:
+
+- `src/components/StepIndicator/index.tsx`
+- `src/screens/WelcomeFlow/index.tsx`
+- `src/screens/WelcomeFlow/components/WelcomeFooter/index.tsx`
+
+Required pattern:
+
+- Reuse `StepIndicator` instead of creating local pagination-dot implementations.
+- Drive the active pill continuously from the horizontal pager's `scrollX` with `useAnimatedScrollHandler` and `useAnimatedStyle` from `react-native-reanimated`.
+- Interpolate the pill's `width` from **24px → 8px → 24px** between adjacent steps and interpolate `translateX` so its center follows the scroll position in real time.
+- Use the same animated `scrollTo` path for programmatic navigation, including dots, Continue and Skip, so gesture-driven and programmatic transitions share the same animation.
+- Keep a single dots/actions footer outside the horizontal `ScrollView`; dots must never be dragged away or remounted when the slide changes.
+- Update the active step only on `onMomentumScrollEnd`, while `scrollX` continues to drive the visual animation during the gesture.
+- Reserve the footer's action height and animate only its action content when labels or secondary actions change.
+- Add tests for continuous intermediate scroll positions, programmatic `scrollTo`, fixed-footer placement, and action changes that preserve the mounted dots.
+
+---
+
 ## TanStack Query Hook Pattern
 
 ```ts
