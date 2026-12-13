@@ -98,6 +98,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 // Icons
 import { XIcon } from 'phosphor-react-native/src/icons/X';
+import { QuestionIcon } from 'phosphor-react-native/src/icons/Question';
 import { TagIcon } from 'phosphor-react-native/src/icons/Tag';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { ImageIcon } from 'phosphor-react-native/src/icons/Image';
@@ -123,6 +124,8 @@ import { CurrencySelectButton } from '@screens/RegisterTransaction/components/Cu
 import { CategorySelectButton } from '@screens/RegisterTransaction/components/CategorySelectButton';
 import { TransactionTypeButton } from '@components/TransactionListItem/components/TransactionTypeButton';
 import { TagListItemRegisterTransaction } from '@screens/RegisterTransaction/components/TagListItemRegisterTransaction';
+import { SpotlightWalkthrough } from '@screens/RegisterTransaction/components/SpotlightWalkthrough';
+import { useRegisterTransactionTour } from '@screens/RegisterTransaction/components/SpotlightWalkthrough/useRegisterTransactionTour';
 
 // Screens
 import { AccountSelect } from '@screens/AccountSelect';
@@ -308,9 +311,9 @@ export function RegisterTransaction({
   const [transactionDate, setTransactionDate] = useState(null);
   const [relatedTransactionID, setRelatedTransactionID] = useState(null);
   const [transactionType, setTransactionType] =
-    useState<TransactionTabType>('CREDIT');
+    useState<TransactionTabType>('DEBIT');
   const [selectedTransactionTab, setSelectedTransactionTab] =
-    useState<CustomTab>(CustomTab.Credit);
+    useState<CustomTab>(CustomTab.Debit);
   const [tagsSelected, setTagsSelected] = useState<TagProps[]>([]);
   const [image, setImage] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -335,6 +338,10 @@ export function RegisterTransaction({
   // shift the content up so it stays visible. The sheet itself holds its
   // size (keyboardBehavior extend), so only the scroll offset moves.
   const contentScrollRef = useRef<any>(null);
+  const tour = useRegisterTransactionTour({
+    userId: userID,
+    isCreateMode: id === '' && !isBulkEdit,
+  });
   const scrollOffsetY = useRef(0);
   const keyboardHeight = useRef(0);
   const descriptionFocused = useRef(false);
@@ -1625,6 +1632,30 @@ export function RegisterTransaction({
     setCurrencySelected(defaultAccount.currency);
   }, [id, isBulkEdit, accountID, accountsData]);
 
+  useEffect(() => {
+    if (
+      !tour.visible ||
+      isLoadingTags ||
+      isLoadingDetails ||
+      isLoadingBulkTransactions
+    ) {
+      return;
+    }
+
+    if (tour.stepIndex === 0) {
+      contentScrollRef.current?.scrollToEnd({ animated: false });
+      return;
+    }
+
+    contentScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [
+    isLoadingBulkTransactions,
+    isLoadingDetails,
+    isLoadingTags,
+    tour.stepIndex,
+    tour.visible,
+  ]);
+
   if (isLoadingTags || isLoadingDetails || isLoadingBulkTransactions) {
     return false;
   }
@@ -1740,7 +1771,7 @@ export function RegisterTransaction({
             accessible={false}
           >
             <Header color={categorySelected.color.color_code}>
-              <TitleContainer>
+              <TitleContainer style={{ paddingHorizontal: 32 }}>
                 <BorderlessButton
                   onPress={closeRegisterTransaction}
                   style={{ position: 'absolute', top: 0, left: 0 }}
@@ -1748,6 +1779,22 @@ export function RegisterTransaction({
                   <XIcon size={24} color={headerTextColor} weight='bold' />
                 </BorderlessButton>
                 <Title color={headerTextColor}>{getFormTitle()}</Title>
+                <BorderlessButton
+                  testID='register-transaction-tour-help'
+                  accessibilityLabel='Abrir tutorial da transação'
+                  onPress={tour.openManually}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: id !== '' && !isBulkEdit ? 32 : 0,
+                  }}
+                >
+                  <QuestionIcon
+                    size={24}
+                    color={headerTextColor}
+                    weight='bold'
+                  />
+                </BorderlessButton>
                 {id !== '' && !isBulkEdit && (
                   <BorderlessButton
                     onPress={() => handleClickDeleteTransaction(id)}
@@ -1763,83 +1810,96 @@ export function RegisterTransaction({
               </TitleContainer>
 
               <HeaderRow>
-                <CategorySelectButton
-                  categorySelected={categorySelected}
-                  icon={categorySelected.icon?.name}
-                  color={categorySelected.color.color_code}
-                  placeholderColor={headerTextColor}
-                  onPress={() => handleOpenSelectCategoryModal()}
-                />
+                <View
+                  ref={tour.targets.category}
+                  testID='register-tour-target-category'
+                  collapsable={false}
+                >
+                  <CategorySelectButton
+                    categorySelected={categorySelected}
+                    icon={categorySelected.icon?.name}
+                    color={categorySelected.color.color_code}
+                    placeholderColor={headerTextColor}
+                    onPress={() => handleOpenSelectCategoryModal()}
+                  />
+                </View>
 
-                <InputTransactionValuesContainer>
-                  <InputTransactionValueGroup>
-                    <ControlledInputValue
-                      placeholder='0,00'
-                      keyboardType='decimal-pad'
-                      textAlign='right'
-                      defaultValue={defaultAmountValue}
-                      name='amount'
-                      control={control}
-                      error={errors.amount}
-                    />
-
-                    <CurrencySelectButton
-                      title={currencySelected.symbol}
-                      color={headerTextColor}
-                      onPress={() => handleOpenSelectCurrencyModal()}
-                    />
-                  </InputTransactionValueGroup>
-
-                  {rateFieldVisible && (
+                <View
+                  ref={tour.targets.amount}
+                  testID='register-tour-target-amount'
+                  collapsable={false}
+                  style={{ flex: 1 }}
+                >
+                  <InputTransactionValuesContainer>
                     <InputTransactionValueGroup>
                       <ControlledInputValue
-                        placeholder='Cotação'
+                        placeholder='0,00'
                         keyboardType='decimal-pad'
                         textAlign='right'
-                        style={{ minHeight: 32, maxHeight: 32, fontSize: 14 }}
-                        defaultValue={String(getValues('exchangeRate') ?? '')}
-                        name='exchangeRate'
+                        defaultValue={defaultAmountValue}
+                        name='amount'
                         control={control}
-                        error={errors.exchangeRate}
+                        error={errors.amount}
                       />
 
                       <CurrencySelectButton
-                        title={`= 1 ${currencySelected.code}`}
+                        title={currencySelected.symbol}
                         color={headerTextColor}
-                        hideArrow
-                        style={{ minHeight: 20, maxHeight: 20 }}
+                        onPress={() => handleOpenSelectCurrencyModal()}
                       />
                     </InputTransactionValueGroup>
-                  )}
 
-                  {/* FX-09 / AC P2-2: derived, read-only conversion result —
-                      recomputed from amount × rate, shown in the account
-                      currency (plain tab only: transfers convert per leg). */}
-                  {!isBulkEdit && isPlainTab && conversionApplies && getValues('amountInAccountCurrency') && (
-                    <InputTransactionValueGroup>
-                      <ControlledInputValue
-                        keyboardType='decimal-pad'
-                        textAlign='right'
-                        style={{ minHeight: 32, maxHeight: 32, fontSize: 14 }}
-                        editable={false}
-                        defaultValue={String(
-                          getValues('amountInAccountCurrency')
-                        )}
-                        name='amountInAccountCurrency'
-                        control={control}
-                        error={errors.amountInAccountCurrency}
-                      />
+                    {rateFieldVisible && (
+                      <InputTransactionValueGroup>
+                        <ControlledInputValue
+                          placeholder='Cotação'
+                          keyboardType='decimal-pad'
+                          textAlign='right'
+                          style={{ minHeight: 32, maxHeight: 32, fontSize: 14 }}
+                          defaultValue={String(getValues('exchangeRate') ?? '')}
+                          name='exchangeRate'
+                          control={control}
+                          error={errors.exchangeRate}
+                        />
 
-                      <CurrencySelectButton
-                        title={accountCurrency?.symbol || ''}
-                        iconSize={10}
-                        color={headerTextColor}
-                        hideArrow
-                        style={{ width: 25, minHeight: 20, maxHeight: 20 }}
-                      />
-                    </InputTransactionValueGroup>
-                  )}
-                </InputTransactionValuesContainer>
+                        <CurrencySelectButton
+                          title={`= 1 ${currencySelected.code}`}
+                          color={headerTextColor}
+                          hideArrow
+                          style={{ minHeight: 20, maxHeight: 20 }}
+                        />
+                      </InputTransactionValueGroup>
+                    )}
+
+                    {/* FX-09 / AC P2-2: derived, read-only conversion result —
+                        recomputed from amount × rate, shown in the account
+                        currency (plain tab only: transfers convert per leg). */}
+                    {!isBulkEdit && isPlainTab && conversionApplies && getValues('amountInAccountCurrency') && (
+                      <InputTransactionValueGroup>
+                        <ControlledInputValue
+                          keyboardType='decimal-pad'
+                          textAlign='right'
+                          style={{ minHeight: 32, maxHeight: 32, fontSize: 14 }}
+                          editable={false}
+                          defaultValue={String(
+                            getValues('amountInAccountCurrency')
+                          )}
+                          name='amountInAccountCurrency'
+                          control={control}
+                          error={errors.amountInAccountCurrency}
+                        />
+
+                        <CurrencySelectButton
+                          title={accountCurrency?.symbol || ''}
+                          iconSize={10}
+                          color={headerTextColor}
+                          hideArrow
+                          style={{ width: 25, minHeight: 20, maxHeight: 20 }}
+                        />
+                      </InputTransactionValueGroup>
+                    )}
+                  </InputTransactionValuesContainer>
+                </View>
               </HeaderRow>
             </Header>
           </TouchableWithoutFeedback>
@@ -1851,11 +1911,17 @@ export function RegisterTransaction({
               scrollOffsetY.current = event.nativeEvent.contentOffset.y;
             }}
           >
-            <SelectButton
-              title={getAccountButtonText()}
-              icon={<WalletIcon color={categorySelected.color.color_code} />}
-              onPress={() => handleOpenSelectAccountModal()}
-            />
+            <View
+              ref={tour.targets.account}
+              testID='register-tour-target-account'
+              collapsable={false}
+            >
+              <SelectButton
+                title={getAccountButtonText()}
+                icon={<WalletIcon color={categorySelected.color.color_code} />}
+                onPress={() => handleOpenSelectAccountModal()}
+              />
+            </View>
             {/* TRC-03: conversion offers the direction swap; linked legs keep the plain counterpart selector */}
             {transactionType === 'TRANSFER' && isConversionToTransfer && (
               <SelectButton
@@ -2097,15 +2163,21 @@ export function RegisterTransaction({
               </Accordion>
             )}
 
-            <TransactionsTypes>
-              <TransactionTypeButton
-                buttons={categoriesSectionButtons}
-                selectedTab={selectedTransactionTab}
-                setSelectedTab={(tabIdx: number) =>
-                  handleTransactionsTypeSelect(tabIdx)
-                }
-              />
-            </TransactionsTypes>
+            <View
+              ref={tour.targets.type}
+              testID='register-tour-target-type'
+              collapsable={false}
+            >
+              <TransactionsTypes>
+                <TransactionTypeButton
+                  buttons={categoriesSectionButtons}
+                  selectedTab={selectedTransactionTab}
+                  setSelectedTab={(tabIdx: number) =>
+                    handleTransactionsTypeSelect(tabIdx)
+                  }
+                />
+              </TransactionsTypes>
+            </View>
 
             <Footer>
               <Button.Root
@@ -2282,6 +2354,15 @@ export function RegisterTransaction({
           visible={openImage}
           onRequestClose={() => handleCloseImage()}
           swipeToCloseEnabled={false}
+        />
+
+        <SpotlightWalkthrough
+          visible={tour.visible}
+          stepIndex={tour.stepIndex}
+          targets={tour.targets}
+          onNext={tour.next}
+          onSkip={tour.skip}
+          onFinish={tour.finish}
         />
       </Container>
     </Screen>

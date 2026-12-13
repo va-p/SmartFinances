@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/hybrid-onboarding/design.md`
-**Status**: Approved
+**Status**: In Progress — implementation complete; independent verification pending
 
 ---
 
@@ -293,6 +293,7 @@ T6 → T7 → T8
 
 **Tests**: unit + component integration
 **Gate**: build
+**Status**: ✅ Complete — 10 integration tests passed; full gate 110/110; backend build and 5 auth tests passed
 **Commit**: `feat(onboarding): integrate transaction tour`
 
 ---

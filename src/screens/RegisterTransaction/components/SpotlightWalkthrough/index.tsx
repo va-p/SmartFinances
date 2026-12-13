@@ -38,8 +38,12 @@ export interface SpotlightTargetRef {
   ) => void;
 }
 
+export interface SpotlightTargetRefObject {
+  current: SpotlightTargetRef | null;
+}
+
 type TargetRefs = Partial<
-  Record<SpotlightTargetKey, SpotlightTargetRef | null>
+  Record<SpotlightTargetKey, SpotlightTargetRefObject | null>
 >;
 
 type Props = {
@@ -67,7 +71,7 @@ export function SpotlightWalkthrough({
   const currentStep = REGISTER_TRANSACTION_TOUR_STEPS[stepIndex];
 
   const measureTarget = useCallback(() => {
-    const target = targets[currentStep.key];
+    const target = targets[currentStep.key]?.current;
     const overlay = overlayRef.current as SpotlightTargetRef | null;
 
     if (!target?.measureInWindow || !overlay?.measureInWindow) {

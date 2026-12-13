@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import {
   hasCompletedRegisterTransactionTour,
   markRegisterTransactionTourCompleted,
 } from '@utils/onboardingStorage';
 
-import type { SpotlightTargetRef } from './index';
-import {
-  REGISTER_TRANSACTION_TOUR_STEPS,
-  SpotlightTargetKey,
-} from './steps';
+
+import { REGISTER_TRANSACTION_TOUR_STEPS } from './steps';
 
 type Input = {
   userId: string;
@@ -22,10 +20,10 @@ export function useRegisterTransactionTour({ userId, isCreateMode }: Input) {
   const autoStartEvaluated = useRef(false);
   const manualSession = useRef(false);
 
-  const type = useRef<SpotlightTargetRef>(null);
-  const amount = useRef<SpotlightTargetRef>(null);
-  const category = useRef<SpotlightTargetRef>(null);
-  const account = useRef<SpotlightTargetRef>(null);
+  const type = useRef<View>(null);
+  const amount = useRef<View>(null);
+  const category = useRef<View>(null);
+  const account = useRef<View>(null);
   const targets = useMemo(
     () => ({ type, amount, category, account }),
     []
@@ -69,10 +67,7 @@ export function useRegisterTransactionTour({ userId, isCreateMode }: Input) {
     visible,
     stepIndex,
     currentStep: REGISTER_TRANSACTION_TOUR_STEPS[stepIndex],
-    targets: targets as Record<
-      SpotlightTargetKey,
-      SpotlightTargetRef | null
-    >,
+    targets,
     next,
     skip: complete,
     finish: complete,

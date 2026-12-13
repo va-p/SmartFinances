@@ -185,14 +185,14 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 | ONB-20 | P1: Home vazia | Execute | Implementing |
 | ONB-21 | P1: Spotlight | Execute | Implementing |
 | ONB-22 | P1: Spotlight | Execute | Implementing |
-| ONB-23 | P1: Spotlight | Tasks | Pending |
+| ONB-23 | P1: Spotlight | Execute | Implementing |
 | ONB-24 | P1: Spotlight | Execute | Implementing |
 | ONB-25 | P1: Spotlight | Execute | Implementing |
 | ONB-26 | P1: Spotlight | Execute | Implementing |
 | ONB-27 | P1: Spotlight | Execute | Implementing |
 | ONB-28 | P1: Spotlight | Execute | Implementing |
-| ONB-29 | P1: Spotlight | Tasks | Pending |
-| ONB-30 | P1: Spotlight | Tasks | Pending |
+| ONB-29 | P1: Spotlight | Execute | Implementing |
+| ONB-30 | P1: Spotlight | Execute | Implementing |
 | ONB-31 | P1: Persistência | Execute | Implementing |
 | ONB-32 | P1: Persistência | Execute | Implementing |
 | ONB-33 | P1: Persistência | Execute | Implementing |

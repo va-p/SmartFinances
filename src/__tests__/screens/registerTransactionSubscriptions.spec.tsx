@@ -607,7 +607,9 @@ describe('RegisterTransaction imported transaction currency', () => {
 
     await waitFor(() => expect(mockCreateTransaction).toHaveBeenCalledTimes(1));
     expect(mockCreateTransaction.mock.calls[0][0]).toMatchObject({
-      amount: 40,
+      // Create mode defaults to DEBIT, so plain expenses are persisted negative.
+      amount: -40,
+      type: 'DEBIT',
       amount_in_account_currency: null,
       exchange_rate: null,
       currency_id: 1,
