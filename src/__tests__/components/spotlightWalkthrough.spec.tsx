@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow, react/function-component-definition */
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
 
 import lightTheme from '@themes/lightTheme';
@@ -23,7 +24,7 @@ jest.mock('react-native-svg', () => {
 
 const texts = [
   'Escolha se o dinheiro entrou (Crédito), saiu (Débito) ou foi movimentado entre contas (Transf).',
-  'Digite o valor da transação. Precisa lançar em outra moeda? Toque na moeda ao lado para alterar.',
+  'Digite o valor da transação. Precisa lançar em outra moeda? Toque no símbolo da moeda ao lado para alterar.',
   'Toque aqui para escolher uma categoria (como Alimentação ou Transporte). Já deixamos várias prontas para você!',
   'Deixamos sua Carteira selecionada para agilizar. Para adicionar bancos ou importar dados automaticamente (PREMIUM), toque aqui ou acesse o menu Contas.',
 ];
@@ -78,6 +79,30 @@ describe('SpotlightWalkthrough', () => {
     );
   });
 
+  it('ONB-26 gives the tooltip its full responsive width before onLayout fires', async () => {
+    const { screen } = renderTour();
+
+    const tooltip = screen.getByTestId('spotlight-tooltip');
+    expect(StyleSheet.flatten(tooltip.props.style)).toMatchObject({
+      width: 320,
+    });
+
+    await act(async () => {
+      fireEvent(tooltip, 'layout', {
+        nativeEvent: { layout: { width: 48, height: 200 } },
+      });
+      await new Promise<void>((resolve) => {
+        setTimeout(() => {
+          resolve();
+        }, 0);
+      });
+    });
+
+    expect(StyleSheet.flatten(tooltip.props.style)).toMatchObject({
+      width: 320,
+    });
+  });
+
   it('ONB-27 shows X de 4 and Próximo on steps 1 through 3', () => {
     const { screen, props } = renderTour();
 
@@ -115,6 +140,25 @@ describe('SpotlightWalkthrough', () => {
     expect(props.onSkip).toHaveBeenCalledTimes(1);
   });
 
+  it('ONB-26 renders the movement-type tooltip above its target even when below space exists', async () => {
+    const measureInWindow = jest.fn((callback: any) => {
+      callback(16, 300, 328, 60);
+    });
+    const targets = {
+      type: { current: { measureInWindow } },
+    };
+    const { screen } = renderTour(0, { targets });
+    const tooltip = screen.getByTestId('spotlight-tooltip');
+
+    fireEvent(tooltip, 'layout', {
+      nativeEvent: { layout: { width: 320, height: 100 } },
+    });
+
+    await waitFor(() => {
+      expect(tooltip.props.y).toBe(188);
+    });
+  });
+
   it('ONB-26 remeasures the target and recomputes the even-odd path after layout changes', async () => {
     let measurement = [30, 120, 60, 60];
     const measureInWindow = jest.fn((callback: any) => {
@@ -136,9 +180,10 @@ describe('SpotlightWalkthrough', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('spotlight-dimmer').props.d).toBe(
-        'M0 0 H360 V640 H0 Z M30 150 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0 Z'
+        'M0 0 H360 V640 H0 Z M22 150 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0 Z'
       );
     });
+    expect(screen.getByTestId('spotlight-category-ring').props.r).toBe(30);
 
     measurement = [50, 160, 80, 80];
 
@@ -148,9 +193,10 @@ describe('SpotlightWalkthrough', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('spotlight-dimmer').props.d).toBe(
-        'M0 0 H400 V700 H0 Z M50 200 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 Z'
+        'M0 0 H400 V700 H0 Z M42 200 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0 Z'
       );
     });
+    expect(screen.getByTestId('spotlight-category-ring').props.r).toBe(40);
     expect(measureInWindow.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 

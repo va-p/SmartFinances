@@ -10,6 +10,7 @@ export interface SpotlightTextPart {
 export interface SpotlightStep {
   key: SpotlightTargetKey;
   shape: SpotlightShape;
+  placement?: 'above' | 'below';
   bodyParts: SpotlightTextPart[];
 }
 
@@ -17,6 +18,7 @@ export const REGISTER_TRANSACTION_TOUR_STEPS: SpotlightStep[] = [
   {
     key: 'type',
     shape: 'roundedRect',
+    placement: 'above',
     bodyParts: [
       { text: 'Escolha se o dinheiro entrou (' },
       { text: 'Crédito', bold: true },
@@ -32,7 +34,7 @@ export const REGISTER_TRANSACTION_TOUR_STEPS: SpotlightStep[] = [
     shape: 'roundedRect',
     bodyParts: [
       {
-        text: 'Digite o valor da transação. Precisa lançar em outra moeda? Toque na moeda ao lado para alterar.',
+        text: 'Digite o valor da transação. Precisa lançar em outra moeda? Toque no símbolo da moeda ao lado para alterar.',
       },
     ],
   },

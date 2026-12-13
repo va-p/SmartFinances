@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components/native';
@@ -390,7 +391,14 @@ describe('RegisterTransaction spotlight integration', () => {
     const screen = renderEditor();
 
     expect(screen.getByTestId('register-tour-target-type')).toBeTruthy();
-    expect(screen.getByTestId('register-tour-target-amount')).toBeTruthy();
+    const amountTarget = screen.getByTestId('register-tour-target-amount');
+    expect(amountTarget).toBeTruthy();
+    expect(amountTarget.props.style).toMatchObject({
+      position: 'absolute',
+      width: 180,
+      height: Platform.OS === 'ios' ? 40 : 48,
+    });
+    expect(amountTarget.props.pointerEvents).toBe('none');
     expect(screen.getByTestId('register-tour-target-category')).toBeTruthy();
     expect(screen.getByTestId('register-tour-target-account')).toBeTruthy();
     expect(mockTourProps.targets.type.current).toBeTruthy();

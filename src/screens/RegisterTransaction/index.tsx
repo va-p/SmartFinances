@@ -122,9 +122,9 @@ import { ControlledInputValue } from '@components/Form/ControlledInputValue';
 import { ControlledInputWithIcon } from '@components/Form/ControlledInputWithIcon';
 import { CurrencySelectButton } from '@screens/RegisterTransaction/components/CurrencySelectButton';
 import { CategorySelectButton } from '@screens/RegisterTransaction/components/CategorySelectButton';
+import { SpotlightWalkthrough } from '@screens/RegisterTransaction/components/SpotlightWalkthrough';
 import { TransactionTypeButton } from '@components/TransactionListItem/components/TransactionTypeButton';
 import { TagListItemRegisterTransaction } from '@screens/RegisterTransaction/components/TagListItemRegisterTransaction';
-import { SpotlightWalkthrough } from '@screens/RegisterTransaction/components/SpotlightWalkthrough';
 import { useRegisterTransactionTour } from '@screens/RegisterTransaction/components/SpotlightWalkthrough/useRegisterTransactionTour';
 
 // Screens
@@ -1824,13 +1824,22 @@ export function RegisterTransaction({
                   />
                 </View>
 
-                <View
-                  ref={tour.targets.amount}
-                  testID='register-tour-target-amount'
-                  collapsable={false}
-                  style={{ flex: 1 }}
-                >
+                <View style={{ flex: 1 }}>
                   <InputTransactionValuesContainer>
+                    <View
+                      ref={tour.targets.amount}
+                      testID='register-tour-target-amount'
+                      collapsable={false}
+                      pointerEvents='none'
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        width: 180,
+                        height: Platform.OS === 'ios' ? 40 : 48,
+                      }}
+                    />
+
                     <InputTransactionValueGroup>
                       <ControlledInputValue
                         placeholder='0,00'

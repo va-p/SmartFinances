@@ -13,7 +13,7 @@ describe('spotlightGeometry', () => {
         'circle'
       )
     ).toBe(
-      'M0 0 H360 V640 H0 Z M20 130 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0 Z'
+      'M0 0 H360 V640 H0 Z M12 130 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0 Z'
     );
   });
 
@@ -57,7 +57,7 @@ describe('spotlightGeometry', () => {
     ).toEqual({
       x: 16,
       y: 162,
-      width: 300,
+      width: 320,
       placement: 'below',
       arrowX: 134,
     });
@@ -73,7 +73,7 @@ describe('spotlightGeometry', () => {
     ).toEqual({
       x: 16,
       y: 308,
-      width: 300,
+      width: 320,
       placement: 'above',
       arrowX: 134,
     });
@@ -95,6 +95,39 @@ describe('spotlightGeometry', () => {
     });
   });
 
+  it('ONB-26 uses the viewport width before the tooltip has been measured', () => {
+    expect(
+      getTooltipLayout(
+        { width: 360, height: 640 },
+        { x: 100, y: 100, width: 100, height: 50 },
+        { width: 0, height: 0 }
+      )
+    ).toEqual({
+      x: 16,
+      y: 162,
+      width: 320,
+      placement: 'below',
+      arrowX: 134,
+    });
+  });
+
+  it('ONB-26 honors an above preference even when below space exists', () => {
+    expect(
+      getTooltipLayout(
+        { width: 360, height: 640 },
+        { x: 100, y: 300, width: 100, height: 50 },
+        { width: 300, height: 100 },
+        'above'
+      )
+    ).toEqual({
+      x: 16,
+      y: 188,
+      width: 320,
+      placement: 'above',
+      arrowX: 134,
+    });
+  });
+
   it('ONB-26 keeps controls centered without a target and safe at a zero viewport', () => {
     expect(
       getTooltipLayout(
@@ -105,9 +138,9 @@ describe('spotlightGeometry', () => {
     ).toEqual({
       x: 16,
       y: 230,
-      width: 300,
+      width: 320,
       placement: 'below',
-      arrowX: 150,
+      arrowX: 160,
     });
 
     expect(

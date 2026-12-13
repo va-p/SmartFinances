@@ -59,7 +59,7 @@ export function buildSpotlightPath(
   if (!target || target.width <= 0 || target.height <= 0) return outer;
 
   if (shape === 'circle') {
-    const radius = Math.min(target.width, target.height) / 2;
+    const radius = Math.min(target.width, target.height) / 2 + 8;
     const centerX = target.x + target.width / 2;
     const centerY = target.y + target.height / 2;
     const left = centerX - radius;
@@ -78,14 +78,14 @@ export function buildSpotlightPath(
 export function getTooltipLayout(
   viewport: ViewportSize,
   target: SpotlightRect | null,
-  tooltipSize: TooltipSize
+  tooltipSize: TooltipSize,
+  preferredPlacement?: 'above' | 'below'
 ): TooltipLayout {
   if (viewport.width <= 0 || viewport.height <= 0) {
     return { x: 0, y: 0, width: 0, placement: 'below', arrowX: 0 };
   }
 
   const width = Math.min(
-    tooltipSize.width,
     TOOLTIP_MAX_WIDTH,
     Math.max(0, viewport.width - TOOLTIP_MARGIN * 2)
   );
@@ -115,8 +115,8 @@ export function getTooltipLayout(
   const belowY = normalizedTarget.y + normalizedTarget.height + TOOLTIP_GAP;
   const aboveY = normalizedTarget.y - height - TOOLTIP_GAP;
   const fitsBelow = belowY + height <= viewport.height - TOOLTIP_MARGIN;
-  const placement = fitsBelow ? 'below' : 'above';
-  const preferredY = fitsBelow ? belowY : aboveY;
+  const placement = preferredPlacement ?? (fitsBelow ? 'below' : 'above');
+  const preferredY = placement === 'below' ? belowY : aboveY;
 
   return {
     x,

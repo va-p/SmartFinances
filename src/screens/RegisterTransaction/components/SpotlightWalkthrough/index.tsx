@@ -127,7 +127,12 @@ export function SpotlightWalkthrough({
 
   if (!visible) return null;
 
-  const tooltipLayout = getTooltipLayout(viewport, targetRect, tooltipSize);
+  const tooltipLayout = getTooltipLayout(
+    viewport,
+    targetRect,
+    tooltipSize,
+    currentStep.placement
+  );
   const isLastStep = stepIndex === REGISTER_TRANSACTION_TOUR_STEPS.length - 1;
   const hasSpotlight =
     targetRect !== null && targetRect.width > 0 && targetRect.height > 0;
@@ -154,6 +159,7 @@ export function SpotlightWalkthrough({
 
         {hasSpotlight && currentStep.shape === 'circle' && (
           <Circle
+            testID='spotlight-category-ring'
             cx={targetRect.x + targetRect.width / 2}
             cy={targetRect.y + targetRect.height / 2}
             r={Math.min(targetRect.width, targetRect.height) / 2}
