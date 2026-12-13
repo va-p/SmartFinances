@@ -51,10 +51,10 @@ export const REGISTER_TRANSACTION_TOUR_STEPS: SpotlightStep[] = [
     key: 'account',
     shape: 'roundedRect',
     bodyParts: [
-      { text: 'Deixamos sua ' },
-      { text: 'Carteira', bold: true },
+      { text: 'Sua ' },
+      { text: 'conta padrão', bold: true },
       {
-        text: ' selecionada para agilizar. Para adicionar bancos ou importar dados automaticamente (PREMIUM), toque aqui ou acesse o menu Contas.',
+        text: ' já vem selecionada para agilizar. Para trocar de conta ou importar dados automaticamente (PREMIUM), toque aqui ou acesse o menu Contas.',
       },
     ],
   },
