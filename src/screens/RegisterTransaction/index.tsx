@@ -1780,22 +1780,26 @@ export function RegisterTransaction({
                   <XIcon size={24} color={headerTextColor} weight='bold' />
                 </BorderlessButton>
                 <Title color={headerTextColor}>{getFormTitle()}</Title>
-                <BorderlessButton
-                  testID='register-transaction-tour-help'
-                  accessibilityLabel='Abrir tutorial da transação'
-                  onPress={tour.openManually}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: id !== '' && !isBulkEdit ? 32 : 0,
-                  }}
-                >
-                  <QuestionIcon
-                    size={24}
-                    color={headerTextColor}
-                    weight='bold'
-                  />
-                </BorderlessButton>
+
+                {id === '' && (
+                  <BorderlessButton
+                    testID='register-transaction-tour-help'
+                    accessibilityLabel='Abrir tutorial da transação'
+                    onPress={tour.openManually}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      right: id !== '' && !isBulkEdit ? 32 : 0,
+                    }}
+                  >
+                    <QuestionIcon
+                      size={24}
+                      color={headerTextColor}
+                      weight='bold'
+                    />
+                  </BorderlessButton>
+                )}
+
                 {id !== '' && !isBulkEdit && (
                   <BorderlessButton
                     onPress={() => handleClickDeleteTransaction(id)}
