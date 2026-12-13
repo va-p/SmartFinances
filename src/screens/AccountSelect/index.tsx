@@ -26,9 +26,9 @@ import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
 import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
 
 // Components
-import { Load } from '@components/Button/components/Load';
 import { Button } from '@components/Button';
 import { ModalView } from '@components/Modals/ModalView';
+import { Load } from '@components/Button/components/Load';
 import { AccountListItem } from '@components/AccountListItem';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
 import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
@@ -287,6 +287,7 @@ export function AccountSelect({
           />
         }
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16 }}
         style={{ flex: 1, width: '100%' }}
       />
 

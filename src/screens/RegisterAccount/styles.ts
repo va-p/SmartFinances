@@ -16,4 +16,5 @@ export const Form = styled.View`
 
 export const Footer = styled.View`
   padding: 16px;
+  margin-top: 16px;
 `;
