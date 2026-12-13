@@ -207,6 +207,7 @@ T6 → T7 → T8
 
 **Tests**: unit + component integration
 **Gate**: quick
+**Status**: ✅ Complete — 10 tests passed
 **Commit**: `feat(onboarding): add actionable home empty state`
 
 ---
