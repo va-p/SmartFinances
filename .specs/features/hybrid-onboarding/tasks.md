@@ -149,6 +149,7 @@ T6 → T7 → T8
 
 **Tests**: unit + component integration
 **Gate**: quick
+**Status**: ✅ Complete — 5 tests passed
 **Commit**: `feat(onboarding): add automation welcome screen`
 
 ---

@@ -1,10 +1,10 @@
-import React, { ComponentType, useState } from 'react';
+import React, { ComponentType, ReactNode, useState } from 'react';
 
 import { Container, StepContent } from './styles';
 
-import { StepIndicator } from '@components/StepIndicator';
 import { Screen } from '@components/Screen';
 import { Gradient } from '@components/Gradient';
+import { StepIndicator } from '@components/StepIndicator';
 
 import { Welcome } from '@screens/Welcome';
 import { WelcomeBaseCurrency } from '@screens/WelcomeBaseCurrency';
@@ -13,6 +13,8 @@ export type WelcomeStepProps = {
   // Advance to the next step. Undefined on the last (auth) step, which owns
   // its own actions (Login / Criar conta).
   onNext?: () => void;
+  // Shell-owned pagination, rendered by each step before its actions.
+  indicator?: ReactNode;
 };
 
 export type WelcomeStep = {

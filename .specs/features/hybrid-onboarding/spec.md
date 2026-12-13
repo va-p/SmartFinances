@@ -170,8 +170,8 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 | ONB-05 | P1: Carrossel | Tasks | Pending |
 | ONB-06 | P1: Carrossel | Execute | Implementing |
 | ONB-07 | P1: Carrossel | Tasks | Pending |
-| ONB-08 | P1: Carrossel | Tasks | Pending |
-| ONB-09 | P1: Carrossel | Tasks | Pending |
+| ONB-08 | P1: Carrossel | Execute | Implementing |
+| ONB-09 | P1: Carrossel | Execute | Implementing |
 | ONB-10 | P1: Carrossel | Tasks | Pending |
 | ONB-11 | P1: Carrossel | Tasks | Pending |
 | ONB-12 | P1: Home vazia | Tasks | Pending |
