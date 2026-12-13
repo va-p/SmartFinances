@@ -22,6 +22,8 @@ import { useBenefits } from '@stores/benefitsStorage';
 
 import api from '@api/api';
 
+import { syncWelcomeScreenPreference } from '@utils/onboardingSync';
+
 import { User } from '@interfaces/user';
 
 type FormData = {
@@ -106,7 +108,7 @@ export function AuthProvider({ children }: any) {
     );
     storageConfig.set(`${DATABASE_CONFIGS}.hideAmount`, userData.hide_amount);
     storageConfig.set(`${DATABASE_CONFIGS}.insights`, userData.insights);
-    storageConfig.set(`${DATABASE_CONFIGS}.skipWelcomeScreen`, true);
+    void syncWelcomeScreenPreference(userData);
     storageConfig.set(
       `${DATABASE_CONFIGS}.notificationsEnabled`,
       userData.notifications_enabled

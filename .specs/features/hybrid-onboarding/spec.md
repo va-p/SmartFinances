@@ -194,11 +194,11 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 | ONB-29 | P1: Spotlight | Tasks | Pending |
 | ONB-30 | P1: Spotlight | Tasks | Pending |
 | ONB-31 | P1: Persistência | Execute | Implementing |
-| ONB-32 | P1: Persistência | Tasks | Pending |
-| ONB-33 | P1: Persistência | Tasks | Pending |
-| ONB-34 | P1: Persistência | Tasks | Pending |
-| ONB-35 | P1: Persistência | Tasks | Pending |
-| ONB-36 | P1: Persistência | Tasks | Pending |
+| ONB-32 | P1: Persistência | Execute | Implementing |
+| ONB-33 | P1: Persistência | Execute | Implementing |
+| ONB-34 | P1: Persistência | Execute | Implementing |
+| ONB-35 | P1: Persistência | Execute | Implementing |
+| ONB-36 | P1: Persistência | Execute | Implementing |
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 

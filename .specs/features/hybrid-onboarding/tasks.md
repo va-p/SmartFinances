@@ -121,6 +121,7 @@ T6 → T7 → T8
 
 **Tests**: integration (including unit helpers)
 **Gate**: build
+**Status**: ✅ Complete — 12 tests passed; backend build passed
 **Commit**: `feat(onboarding): sync welcome preference across auth`
 
 ---
