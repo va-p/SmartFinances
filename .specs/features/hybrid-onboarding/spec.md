@@ -163,42 +163,42 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ONB-01 | P1: Carrossel | Execute | Implementing |
-| ONB-02 | P1: Carrossel | Execute | Implementing |
-| ONB-03 | P1: Carrossel | Execute | Implementing |
-| ONB-04 | P1: Carrossel | Execute | Implementing |
-| ONB-05 | P1: Carrossel | Execute | Implementing |
-| ONB-06 | P1: Carrossel | Execute | Implementing |
-| ONB-07 | P1: Carrossel | Execute | Implementing |
-| ONB-08 | P1: Carrossel | Execute | Implementing |
-| ONB-09 | P1: Carrossel | Execute | Implementing |
-| ONB-10 | P1: Carrossel | Execute | Implementing |
-| ONB-11 | P1: Carrossel | Execute | Implementing |
-| ONB-12 | P1: Home vazia | Execute | Implementing |
-| ONB-13 | P1: Home vazia | Execute | Implementing |
-| ONB-14 | P1: Home vazia | Execute | Implementing |
-| ONB-15 | P1: Home vazia | Execute | Implementing |
-| ONB-16 | P1: Home vazia | Execute | Implementing |
-| ONB-17 | P1: Home vazia | Execute | Implementing |
-| ONB-18 | P1: Home vazia | Execute | Implementing |
-| ONB-19 | P1: Home vazia | Execute | Implementing |
-| ONB-20 | P1: Home vazia | Execute | Implementing |
-| ONB-21 | P1: Spotlight | Execute | Implementing |
-| ONB-22 | P1: Spotlight | Execute | Implementing |
-| ONB-23 | P1: Spotlight | Execute | Implementing |
-| ONB-24 | P1: Spotlight | Execute | Implementing |
-| ONB-25 | P1: Spotlight | Execute | Implementing |
-| ONB-26 | P1: Spotlight | Execute | Implementing |
-| ONB-27 | P1: Spotlight | Execute | Implementing |
-| ONB-28 | P1: Spotlight | Execute | Implementing |
-| ONB-29 | P1: Spotlight | Execute | Implementing |
-| ONB-30 | P1: Spotlight | Execute | Implementing |
-| ONB-31 | P1: Persistência | Execute | Implementing |
-| ONB-32 | P1: Persistência | Execute | Implementing |
-| ONB-33 | P1: Persistência | Execute | Implementing |
-| ONB-34 | P1: Persistência | Execute | Implementing |
-| ONB-35 | P1: Persistência | Execute | Implementing |
-| ONB-36 | P1: Persistência | Execute | Implementing |
+| ONB-01 | P1: Carrossel | Execute | Verified |
+| ONB-02 | P1: Carrossel | Execute | Verified |
+| ONB-03 | P1: Carrossel | Execute | Verified |
+| ONB-04 | P1: Carrossel | Execute | Verified |
+| ONB-05 | P1: Carrossel | Execute | Verified |
+| ONB-06 | P1: Carrossel | Execute | Verified |
+| ONB-07 | P1: Carrossel | Execute | Verified |
+| ONB-08 | P1: Carrossel | Execute | Verified |
+| ONB-09 | P1: Carrossel | Execute | Verified |
+| ONB-10 | P1: Carrossel | Execute | Verified |
+| ONB-11 | P1: Carrossel | Execute | Verified |
+| ONB-12 | P1: Home vazia | Execute | Verified |
+| ONB-13 | P1: Home vazia | Execute | Verified |
+| ONB-14 | P1: Home vazia | Execute | Verified |
+| ONB-15 | P1: Home vazia | Execute | Verified |
+| ONB-16 | P1: Home vazia | Execute | Verified |
+| ONB-17 | P1: Home vazia | Execute | Verified |
+| ONB-18 | P1: Home vazia | Execute | Verified |
+| ONB-19 | P1: Home vazia | Execute | Verified |
+| ONB-20 | P1: Home vazia | Execute | Verified |
+| ONB-21 | P1: Spotlight | Execute | Verified |
+| ONB-22 | P1: Spotlight | Execute | Verified |
+| ONB-23 | P1: Spotlight | Execute | Verified |
+| ONB-24 | P1: Spotlight | Execute | Verified |
+| ONB-25 | P1: Spotlight | Execute | Verified |
+| ONB-26 | P1: Spotlight | Execute | Verified |
+| ONB-27 | P1: Spotlight | Execute | Verified |
+| ONB-28 | P1: Spotlight | Execute | Verified |
+| ONB-29 | P1: Spotlight | Execute | Verified |
+| ONB-30 | P1: Spotlight | Execute | Verified |
+| ONB-31 | P1: Persistência | Execute | Verified |
+| ONB-32 | P1: Persistência | Execute | Verified |
+| ONB-33 | P1: Persistência | Execute | Verified |
+| ONB-34 | P1: Persistência | Execute | Verified |
+| ONB-35 | P1: Persistência | Execute | Verified |
+| ONB-36 | P1: Persistência | Execute | Verified |
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 

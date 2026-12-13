@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/hybrid-onboarding/design.md`
-**Status**: In Progress — implementation complete; independent verification pending
+**Status**: Done — independent verification PASS; native device UAT pending
 
 ---
 

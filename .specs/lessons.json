@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 22,
+  "next_id": 32,
   "lessons": [
     {
       "id": "L-011",
@@ -202,6 +202,186 @@
       ],
       "created": "2026-11-29T19:19:52Z",
       "last_seen": "2026-11-29T19:19:52Z"
+    },
+    {
+      "id": "L-022",
+      "key": "ac_gap::preserve existing form defaults and submission payloads when adding ui only guidance and test submission while the guidance is active",
+      "text": "Preserve existing form defaults and submission payloads when adding UI-only guidance, and test submission while the guidance is active.",
+      "signal": "ac_gap",
+      "scope": "register-transaction",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-30 (register-transaction)"
+      ],
+      "created": "2026-12-13T03:16:44Z",
+      "last_seen": "2026-12-13T03:16:44Z"
+    },
+    {
+      "id": "L-023",
+      "key": "spec_precision_gap::assert required layout coordinates such as top and right not only element presence",
+      "text": "Assert required layout coordinates such as top and right, not only element presence.",
+      "signal": "spec_precision_gap",
+      "scope": "react-native-screen-tests",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-03, ONB-15 (react-native-screen-tests)"
+      ],
+      "created": "2026-12-13T03:16:44Z",
+      "last_seen": "2026-12-13T03:16:44Z"
+    },
+    {
+      "id": "L-024",
+      "key": "spec_precision_gap::keep icon and connector assertions observable when mocking native visual libraries",
+      "text": "Keep icon and connector assertions observable when mocking native visual libraries.",
+      "signal": "spec_precision_gap",
+      "scope": "welcome-ui-tests",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-08 (welcome-ui-tests)"
+      ],
+      "created": "2026-12-13T03:16:44Z",
+      "last_seen": "2026-12-13T03:16:44Z"
+    },
+    {
+      "id": "L-025",
+      "key": "spec_precision_gap::test compound query states with exact fixtures including query errors with undefined data",
+      "text": "Test compound query states with exact fixtures, including query errors with undefined data.",
+      "signal": "spec_precision_gap",
+      "scope": "home-query-tests",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-20 (home-query-tests)"
+      ],
+      "created": "2026-12-13T03:16:44Z",
+      "last_seen": "2026-12-13T03:16:44Z"
+    },
+    {
+      "id": "L-026",
+      "key": "spec_precision_gap::assert the svg fill rule that creates the cutout not only its path and overlay color",
+      "text": "Assert the SVG fill rule that creates the cutout, not only its path and overlay color.",
+      "signal": "spec_precision_gap",
+      "scope": "spotlight",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-25 (spotlight)"
+      ],
+      "created": "2026-12-13T03:16:44Z",
+      "last_seen": "2026-12-13T03:16:44Z"
+    },
+    {
+      "id": "L-027",
+      "key": "spec_precision_gap::assert that layout and dimension events trigger fresh target measurements and updated overlay bounds",
+      "text": "Assert that layout and dimension events trigger fresh target measurements and updated overlay bounds.",
+      "signal": "spec_precision_gap",
+      "scope": "spotlight",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-26 (spotlight)"
+      ],
+      "created": "2026-12-13T03:16:49Z",
+      "last_seen": "2026-12-13T03:16:49Z"
+    },
+    {
+      "id": "L-028",
+      "key": "spec_precision_gap::assert every required control at every tour step including statically rendered controls",
+      "text": "Assert every required control at every tour step, including statically rendered controls.",
+      "signal": "spec_precision_gap",
+      "scope": "spotlight",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-27 (spotlight)"
+      ],
+      "created": "2026-12-13T03:16:49Z",
+      "last_seen": "2026-12-13T03:16:49Z"
+    },
+    {
+      "id": "L-029",
+      "key": "spec_precision_gap::prove retry behavior with a failure followed by a subsequent authentication and an exact repeated payload assertion",
+      "text": "Prove retry behavior with a failure followed by a subsequent authentication and an exact repeated payload assertion.",
+      "signal": "spec_precision_gap",
+      "scope": "auth-sync",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ONB-34 (auth-sync)"
+      ],
+      "created": "2026-12-13T03:16:49Z",
+      "last_seen": "2026-12-13T03:16:49Z"
+    },
+    {
+      "id": "L-030",
+      "key": "ac_gap::make tour storage reads and writes non blocking and test thrown storage operations alongside empty user isolation",
+      "text": "Make tour storage reads and writes non-blocking and test thrown storage operations alongside empty-user isolation.",
+      "signal": "ac_gap",
+      "scope": "onboarding-storage",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Edge case: unavailable storage (onboarding-storage)"
+      ],
+      "created": "2026-12-13T03:16:49Z",
+      "last_seen": "2026-12-13T03:16:49Z"
+    },
+    {
+      "id": "L-031",
+      "key": "gate_fail::type new test mock callbacks so a pre existing typecheck baseline cannot hide newly introduced diagnostics",
+      "text": "Type new test mock callbacks so a pre-existing typecheck baseline cannot hide newly introduced diagnostics.",
+      "signal": "gate_fail",
+      "scope": "frontend-tests",
+      "status": "candidate",
+      "features": [
+        "hybrid-onboarding"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "src/__tests__/screens/registerTransactionTour.spec.tsx:180,200 (frontend-tests)"
+      ],
+      "created": "2026-12-13T03:16:49Z",
+      "last_seen": "2026-12-13T03:16:49Z"
     }
   ]
 }

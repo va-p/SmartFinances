@@ -60,13 +60,14 @@
 
 ## Handoff
 
-- **Feature**: home-widgets (`.specs/features/home-widgets/`) — code-complete, Verifier CODE-PASS + UAT-PENDING (`validation.md` verdict FAIL by design: UAT-1..UAT-11 need real hardware; `validate_state.py` stays red until device QA passes)
-- **Phase / Task**: All 12 tasks + 3 fix iterations committed on `feat/widgets` (latest `773e8db`); spec WDG-01..WDG-41 mapped (JS-asserted rows implemented, native-render rows UAT-pending). Previous features subscription-designation + base-currency complete (see git history)
-- **Completed**: 5 widget families (Budgets, Cash Flow, Overview Small A/B, Control Panel M/L, Patrimony) on iOS WidgetKit (swiftc-typechecked) + Android RemoteViews (9 providers, bitmap charts); JS snapshot bridge (`src/widgets/`, `modules/widget-bridge/`, `plugins/withHomeWidgets/`), root-layout wiring, deep-link contract + `(app)/transactions/new.tsx` route; 26 widget unit tests, full gate 449 pass / 0 new failures, sensor 5/5 killed across both iterations
-- **In-progress**: nothing code-side — device QA matrix (T12 in tasks.md) + EAS/store release (release notes in tasks.md T12)
-- **Next step**: user runs device QA on iOS 17+ + Android (needs online `yarn install`, `expo prebuild`, App Group provisioning, EAS build — prerequisites in T12 release notes); on UAT pass, check off ROADMAP `Widgets` item and flip validation verdict to PASS
-- **Blockers**: sandbox limits (no network for EAS/pods, Gradle env-blocked under Node 24, no simulator run) — all recorded, none code-related
-- **Uncommitted files**: none (worktree clean except ignored build outputs)
-- **Branch**: `feat/widgets` (local only; 19 commits ahead — push needs explicit go-ahead; DO NOT push without asking)
-- **Lessons (candidates, new)**: L-016 — mask-value assertions must use literals, never the imported constant (tautological); L-017 — pin widget chart contract (donut window, bar buckets, percent decimals) in spec
-- **Test-infra notes**: jest `--watchman=false` (Watchman broken); full gate 449 pass + 1 pre-existing env-broken suite (`profile.spec.tsx`); `yarn lint` baseline-red repo-wide — scope to touched files; `yarn install --offline` cannot relink `widget-bridge` file-dep (needs one online install); `node_modules/widget-bridge` is a local symlink (gitignored, same as real install)
+- **Feature**: hybrid-onboarding (`.specs/features/hybrid-onboarding/`) — code-complete and independent Verifier PASS; native device UAT pending.
+- **Phase / Task**: T1–T10 plus one fix iteration complete on `feat/user-onboarding`; implementation HEAD `78a4861`, validation/status documented in the closing commit. ONB-01..ONB-36 are `Verified`.
+- **Completed**: three-step pre-login carousel with repositioned dots and persisted skip; actionable first-use Home cards gated by the global transaction result and plan limits; four-step measured RegisterTransaction spotlight with per-user MMKV completion and manual replay; remote welcome-preference sync and auth DTOs; default Carteira provisioning.
+- **Validation**: 36/36 ACs and 5/5 edge cases; frontend 116/116 tests across 15 suites; backend build + 5/5 auth tests; discrimination sensor 3/3 killed on revalidation; `validate_state.py hybrid-onboarding` exit 0.
+- **In-progress**: native device QA only — masks, bottom-sheet gestures, small/large viewports, rotation/relayout and app background/reopen on iOS and Android.
+- **Next step**: run the native UAT matrix in `validation.md`; no automated gap remains. Push/deploy still requires explicit user approval.
+- **Blockers**: native UAT is unavailable in this environment. Global `yarn tsc --noEmit` remains baseline-red outside the feature; `RegisterTransaction/index.tsx` retains 11 pre-existing lint errors and Home retains the pre-existing `selectedCount` warning.
+- **Uncommitted files**: none after the validation/status closing commit.
+- **Branch**: `feat/user-onboarding` (local only; do not push without explicit go-ahead).
+- **Lessons**: L-022–L-031 were recorded as candidates during the initial FAIL; no new or duplicated lessons were needed on PASS.
+- **Test-infra notes**: use Jest `--watchman=false`; scoped lint is clean for feature fixes. Backend `yarn build` passes.
