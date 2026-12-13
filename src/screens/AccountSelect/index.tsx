@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, RefreshControl } from 'react-native';
-import { Container, ExpandedAccountsContainer } from './styles';
+import { Container, ExpandedAccountsContainer, Footer } from './styles';
 
 // Hooks
 import { useAccountsQuery } from '@hooks/useAccountsQuery';
@@ -16,6 +16,7 @@ import { convertCurrency } from '@utils/convertCurrency';
 
 // Dependencies
 import { useTheme } from 'styled-components';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 // Icons
@@ -26,9 +27,14 @@ import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
 
 // Components
 import { Load } from '@components/Button/components/Load';
+import { Button } from '@components/Button';
+import { ModalView } from '@components/Modals/ModalView';
 import { AccountListItem } from '@components/AccountListItem';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
 import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
+
+// Screens
+import { RegisterAccount } from '@screens/RegisterAccount';
 
 // Storages
 import { useQuotes } from '@stores/quotesStorage';
@@ -118,6 +124,7 @@ export function AccountSelect({
   const quotes = useQuotes();
   const { hideAmount, baseCurrency } = useUserConfigs();
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const registerAccountBottomSheetRef = useRef<BottomSheetModal>(null);
   const {
     data: accounts,
     isLoading: isLoadingAccounts,
@@ -180,6 +187,15 @@ export function AccountSelect({
     if (closeOnSelect) {
       closeSelectAccount?.();
     }
+  }
+
+  function handleOpenRegisterAccountModal() {
+    registerAccountBottomSheetRef.current?.present();
+  }
+
+  function handleCloseRegisterAccountModal() {
+    registerAccountBottomSheetRef.current?.dismiss();
+    refetchAccounts();
   }
 
   function toggleGroup(key: string) {
@@ -273,6 +289,24 @@ export function AccountSelect({
         showsVerticalScrollIndicator={false}
         style={{ flex: 1, width: '100%' }}
       />
+
+      <Footer testID='account-select-create-footer'>
+        <Button.Root onPress={() => handleOpenRegisterAccountModal()}>
+          <Button.Text text='Criar Conta Manual' />
+        </Button.Root>
+      </Footer>
+
+      <ModalView
+        title='Criar Conta Manual'
+        bottomSheetRef={registerAccountBottomSheetRef}
+        snapPoints={['75%']}
+        closeModal={() => handleCloseRegisterAccountModal()}
+      >
+        <RegisterAccount
+          id=''
+          closeAccount={() => handleCloseRegisterAccountModal()}
+        />
+      </ModalView>
     </Container>
   );
 }

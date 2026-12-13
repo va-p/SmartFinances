@@ -279,7 +279,7 @@ export function RegisterAccount({ id, closeAccount }: Props) {
             { text: 'Cadastrar nova conta' },
             {
               text: 'Voltar para a tela anterior',
-              onPress: () => handleCloseAccount,
+              onPress: handleCloseAccount,
             },
           ]);
         }

@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, Footer } from './styles';
 
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { Load } from '@components/Button/components/Load';
+import { Button } from '@components/Button';
+import { ModalView } from '@components/Modals/ModalView';
 import { ListEmptyComponent } from '@components/ListEmptyComponent';
 import { CategoryListItemRegisterTransaction } from '@components/CategoryListItemRegisterTransaction';
 
 import { CategoryProps } from '@interfaces/categories';
 
 import { useCategoriesQuery } from '@hooks/useCategoriesQuery';
+
+import { RegisterCategory } from '@screens/RegisterCategory';
 
 type Props = {
   categorySelected: CategoryProps;
@@ -28,6 +33,7 @@ export function CategorySelect({
   closeSelectCategory,
 }: Props) {
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const registerCategoryBottomSheetRef = useRef<BottomSheetModal>(null);
 
   const {
     data: categories,
@@ -48,6 +54,15 @@ export function CategorySelect({
   function handleCategorySelect(category: CategoryProps) {
     setCategory(category);
     closeSelectCategory();
+  }
+
+  function handleOpenRegisterCategoryModal() {
+    registerCategoryBottomSheetRef.current?.present();
+  }
+
+  function handleCloseRegisterCategoryModal() {
+    registerCategoryBottomSheetRef.current?.dismiss();
+    refetch();
   }
 
   if (isLoading) {
@@ -89,6 +104,25 @@ export function CategorySelect({
         }}
         style={{ flex: 1, width: '100%' }}
       />
+
+      <Footer testID='category-select-create-footer'>
+        <Button.Root onPress={() => handleOpenRegisterCategoryModal()}>
+          <Button.Text text='Criar Nova Categoria' />
+        </Button.Root>
+      </Footer>
+
+      <ModalView
+        title='Criar Nova Categoria'
+        bottomSheetRef={registerCategoryBottomSheetRef}
+        enableContentPanningGesture={false}
+        snapPoints={['90%']}
+        closeModal={() => handleCloseRegisterCategoryModal()}
+      >
+        <RegisterCategory
+          id=''
+          closeCategory={() => handleCloseRegisterCategoryModal()}
+        />
+      </ModalView>
     </Container>
   );
 }

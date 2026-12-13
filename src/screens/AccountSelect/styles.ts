@@ -9,3 +9,7 @@ export const Container = styled(GestureHandlerRootView)`
 export const ExpandedAccountsContainer = styled.View`
   padding-horizontal: 16px;
 `;
+
+export const Footer = styled.View`
+  padding: 16px;
+`;
