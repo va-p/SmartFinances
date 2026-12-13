@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 import { render, fireEvent, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -13,31 +13,47 @@ import {
 } from '@screens/WelcomeFlow';
 import { STEP_DASH_STRIDE } from '@components/StepIndicator/styles';
 import { Welcome } from '@screens/Welcome';
+import { WelcomeAutomation } from '@screens/WelcomeAutomation';
+import { DATABASE_CONFIGS, storageConfig } from '@database/database';
 
 const renderWithTheme = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
 
+jest.mock('@database/database', () => ({
+  DATABASE_CONFIGS: 'config',
+  storageConfig: { set: jest.fn(), getBoolean: jest.fn() },
+}));
+
 // Stub steps: plain components, no bottom-sheet/phosphor dependencies, so the
 // shell's own behavior (bullets, navigation, extensibility) is what's tested.
-function StepOne({ onNext }: WelcomeStepProps) {
+function StepOne({ onNext, indicator }: WelcomeStepProps) {
   return (
-    <>
+    <View testID='step-one-layout'>
       <Text testID='step-one-marker'>Passo um</Text>
+      <View testID='step-one-indicator'>{indicator}</View>
       <TouchableOpacity testID='step-one-next' onPress={onNext}>
         <Text>Continuar</Text>
       </TouchableOpacity>
+    </View>
+  );
+}
+
+function StepTwo({ onNext, indicator }: WelcomeStepProps) {
+  return (
+    <>
+      <Text testID='step-two-marker'>{onNext ? 'HAS_NEXT' : 'NO_NEXT'}</Text>
+      {indicator}
     </>
   );
 }
 
-function StepTwo({ onNext }: WelcomeStepProps) {
+function StepThree({ indicator }: WelcomeStepProps) {
   return (
-    <Text testID='step-two-marker'>{onNext ? 'HAS_NEXT' : 'NO_NEXT'}</Text>
+    <>
+      <Text testID='step-three-marker'>Passo três</Text>
+      {indicator}
+    </>
   );
-}
-
-function StepThree() {
-  return <Text testID='step-three-marker'>Passo três</Text>;
 }
 
 const getBulletSelected = (
@@ -141,11 +157,9 @@ describe('WelcomeFlow shell', () => {
     expect(getBulletSelected(screen, 2)).toBe(true);
   });
 
-  // BC-10 — regression (device-found fault): the first step's content
-  // column (tallest of the flow) painted over the indicator row and
-  // swallowed bullet taps on the first screen only. The step now renders
-  // inside a bounded slot, so no step content can reach the indicator area.
-  it('renders the active step inside the bounded step slot', () => {
+  // ONB-02 — the shell injects pagination into the bounded step and the step
+  // places it after its content but immediately before its navigation action.
+  it('renders the dots inside the step slot immediately before the action', () => {
     const screen = renderWithTheme(
       <WelcomeFlow
         steps={[
@@ -156,12 +170,18 @@ describe('WelcomeFlow shell', () => {
     );
 
     const contentSlot = within(screen.getByTestId('welcome-step-content'));
-
     expect(contentSlot.getByTestId('step-one-marker')).toBeTruthy();
-    // the bullets row stays outside the step slot, above it
-    expect(() =>
-      contentSlot.getByTestId('welcome-step-bullets-row')
-    ).toThrow();
+    expect(contentSlot.getByTestId('welcome-step-bullets-row')).toBeTruthy();
+
+    const layout = screen.getByTestId('step-one-layout');
+    const children = React.Children.toArray(layout.props.children) as Array<
+      React.ReactElement<{ testID: string }>
+    >;
+    expect(children.map((child) => child.props.testID)).toEqual([
+      'step-one-marker',
+      'step-one-indicator',
+      'step-one-next',
+    ]);
   });
 
   // BC-26 — shell integration: the flow renders the reusable StepIndicator
@@ -201,22 +221,86 @@ describe('WelcomeFlow shell', () => {
     expect(getDashTranslateX(screen)).toBe(2 * STEP_DASH_STRIDE);
   });
 
-  // BC-08 — the default flow starts with the brand/intro step (Welcome)
-  // and ends with the base-currency selection + auth step (user's reorder)
-  it('starts the default flow with the Welcome intro step', () => {
+  // ONB-01 — brand intro, subscriber education, then currency + auth.
+  it('renders the default three steps in the required order', () => {
+    expect(WELCOME_STEPS).toHaveLength(3);
     expect(WELCOME_STEPS[0].key).toBe('welcome');
     expect(WELCOME_STEPS[0].Component).toBe(Welcome);
-    expect(WELCOME_STEPS[WELCOME_STEPS.length - 1].key).toBe('base-currency');
+    expect(WELCOME_STEPS[1].key).toBe('automation');
+    expect(WELCOME_STEPS[1].Component).toBe(WelcomeAutomation);
+    expect(WELCOME_STEPS[2].key).toBe('base-currency');
   });
 
-  // BC-11 — the intro step's Continuar advances through onNext without
-  // requiring anything else
-  it('advances from the real Welcome step Continuar through onNext', () => {
+  it('ONB-03/04 shows Pular only on the educational steps', () => {
+    const steps = [
+      { key: 'one', Component: StepOne },
+      { key: 'two', Component: StepTwo },
+      { key: 'three', Component: StepThree },
+    ];
+    const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
+
+    expect(screen.getByText('Pular')).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
+    expect(screen.getByText('Pular')).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId('welcome-step-bullet-2'));
+    expect(screen.queryByText('Pular')).toBeNull();
+  });
+
+  it('ONB-05/06 skips from step 1 to the terminal step and persists the preference', () => {
+    const steps = [
+      { key: 'one', Component: StepOne },
+      { key: 'two', Component: StepTwo },
+      { key: 'three', Component: StepThree },
+    ];
+    const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
+
+    fireEvent.press(screen.getByText('Pular'));
+
+    expect(screen.getByTestId('step-three-marker')).toBeTruthy();
+    expect(storageConfig.set).toHaveBeenCalledWith(
+      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
+      true
+    );
+  });
+
+  it('ONB-05/06 also skips directly from step 2 to the terminal step', () => {
+    const steps = [
+      { key: 'one', Component: StepOne },
+      { key: 'two', Component: StepTwo },
+      { key: 'three', Component: StepThree },
+    ];
+    const screen = renderWithTheme(<WelcomeFlow steps={steps} />);
+
+    fireEvent.press(screen.getByTestId('welcome-step-bullet-1'));
+    fireEvent.press(screen.getByText('Pular'));
+
+    expect(screen.getByTestId('step-three-marker')).toBeTruthy();
+    expect(storageConfig.set).toHaveBeenCalledWith(
+      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
+      true
+    );
+  });
+
+  // ONB-02/07 — the real intro renders injected dots before Continue and
+  // Continue advances through onNext without requiring anything else.
+  it('places dots before the real Welcome Continue and advances through onNext', () => {
     const onNext = jest.fn();
-    const screen = renderWithTheme(<Welcome onNext={onNext} />);
+    const screen = renderWithTheme(
+      <Welcome onNext={onNext} indicator={<Text>dots</Text>} />
+    );
+    const actions = screen.getByTestId('welcome-actions');
+    const children = React.Children.toArray(actions.props.children) as Array<
+      React.ReactElement<{ testID: string }>
+    >;
+
+    expect(children.map((child) => child.props.testID)).toEqual([
+      'welcome-indicator',
+      'welcome-continue',
+    ]);
 
     fireEvent.press(screen.getByText('Continuar'));
-
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 });

@@ -108,7 +108,7 @@ export function AuthProvider({ children }: any) {
     );
     storageConfig.set(`${DATABASE_CONFIGS}.hideAmount`, userData.hide_amount);
     storageConfig.set(`${DATABASE_CONFIGS}.insights`, userData.insights);
-    void syncWelcomeScreenPreference(userData);
+    syncWelcomeScreenPreference(userData);
     storageConfig.set(
       `${DATABASE_CONFIGS}.notificationsEnabled`,
       userData.notifications_enabled

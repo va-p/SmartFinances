@@ -1,7 +1,9 @@
 import React, { useRef } from 'react';
 
 import {
+  Actions,
   Container,
+  IndicatorSlot,
   Title,
   Text,
   SelectButtonContainer,
@@ -21,12 +23,16 @@ import { BaseCurrencySelectSheet } from '@components/BaseCurrencySelectSheet';
 
 import { useUserConfigs } from '@stores/userConfigsStorage';
 
+import { markWelcomeScreenSeenLocally } from '@utils/onboardingStorage';
+
+import type { WelcomeStepProps } from '@screens/WelcomeFlow';
+
 import { ThemeProps } from '@interfaces/theme';
 
 // Welcome flow step (BC-12): educates the user that a default currency can
 // be set and offers the selection right here. RegisterAccount's
 // bottom-sheet pattern drives the shared BaseCurrencySelectSheet.
-export function WelcomeBaseCurrency() {
+export function WelcomeBaseCurrency({ indicator }: WelcomeStepProps) {
   const router = useRouter();
   const theme = useTheme() as ThemeProps;
   const currencyBottomSheetRef = useRef<BottomSheetModal>(null);
@@ -38,10 +44,12 @@ export function WelcomeBaseCurrency() {
   }
 
   function handlePressSignIn() {
+    markWelcomeScreenSeenLocally();
     router.navigate('/signIn');
   }
 
   function handlePressSignUp() {
+    markWelcomeScreenSeenLocally();
     router.navigate('/signUp');
   }
 
@@ -68,16 +76,22 @@ export function WelcomeBaseCurrency() {
         />
       </SelectButtonContainer>
 
-      <ButtonContainer>
-        <Button.Root
-          onPress={() => handlePressSignIn()}
-          style={{ width: '50%', alignSelf: 'center' }}
-        >
-          <Button.Text text='Login' />
-        </Button.Root>
+      <Actions testID='welcome-base-currency-actions'>
+        <IndicatorSlot testID='welcome-base-currency-indicator'>
+          {indicator}
+        </IndicatorSlot>
 
-        <Text onPress={() => handlePressSignUp()}>Criar uma conta</Text>
-      </ButtonContainer>
+        <ButtonContainer testID='welcome-base-currency-auth-buttons'>
+          <Button.Root
+            onPress={() => handlePressSignIn()}
+            style={{ width: '50%', alignSelf: 'center' }}
+          >
+            <Button.Text text='Login' />
+          </Button.Root>
+
+          <Text onPress={() => handlePressSignUp()}>Criar uma conta</Text>
+        </ButtonContainer>
+      </Actions>
 
       <BaseCurrencySelectSheet bottomSheetRef={currencyBottomSheetRef} />
     </Container>

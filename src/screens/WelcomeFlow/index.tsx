@@ -1,13 +1,16 @@
-import React, { ComponentType, ReactNode, useState } from 'react';
+import React, { ComponentType, ReactNode, useCallback, useState } from 'react';
 
-import { Container, StepContent } from './styles';
+import { Container, SkipButton, SkipText, StepContent } from './styles';
 
 import { Screen } from '@components/Screen';
 import { Gradient } from '@components/Gradient';
 import { StepIndicator } from '@components/StepIndicator';
 
 import { Welcome } from '@screens/Welcome';
+import { WelcomeAutomation } from '@screens/WelcomeAutomation';
 import { WelcomeBaseCurrency } from '@screens/WelcomeBaseCurrency';
+
+import { markWelcomeScreenSeenLocally } from '@utils/onboardingStorage';
 
 export type WelcomeStepProps = {
   // Advance to the next step. Undefined on the last (auth) step, which owns
@@ -22,12 +25,11 @@ export type WelcomeStep = {
   Component: ComponentType<WelcomeStepProps>;
 };
 
-// Ordered onboarding steps: the brand/intro step (Welcome) comes first and
-// the base-currency selection + auth step is always the terminal step (AD-004).
-// Future educational screens are new entries between them - the shell needs
-// no change.
+// Ordered onboarding steps: brand intro, subscriber education, then the
+// base-currency selection + auth terminal step (AD-004).
 export const WELCOME_STEPS: WelcomeStep[] = [
   { key: 'welcome', Component: Welcome },
+  { key: 'automation', Component: WelcomeAutomation },
   { key: 'base-currency', Component: WelcomeBaseCurrency },
 ];
 
@@ -42,29 +44,46 @@ export function WelcomeFlow({ steps = WELCOME_STEPS }: Props) {
   const currentStep = activeStep > lastIndex ? lastIndex : activeStep;
   const { Component: ActiveStep } = steps[currentStep];
 
-  function handleSelectStep(index: number) {
-    setActiveStep(Math.min(Math.max(index, 0), lastIndex));
-  }
+  const handleSelectStep = useCallback(
+    (index: number) => {
+      setActiveStep(Math.min(Math.max(index, 0), lastIndex));
+    },
+    [lastIndex]
+  );
 
-  function handleNext() {
+  const handleNext = useCallback(() => {
     handleSelectStep(currentStep + 1);
-  }
+  }, [currentStep, handleSelectStep]);
+
+  const handleSkip = useCallback(() => {
+    markWelcomeScreenSeenLocally();
+    handleSelectStep(lastIndex);
+  }, [handleSelectStep, lastIndex]);
+
+  const indicator = (
+    <StepIndicator
+      count={steps.length}
+      active={currentStep}
+      onSelect={handleSelectStep}
+      testID='welcome-step'
+    />
+  );
 
   return (
     <Screen>
       <Gradient />
 
       <Container>
-        <StepIndicator
-          count={steps.length}
-          active={currentStep}
-          onSelect={(index) => handleSelectStep(index)}
-          testID='welcome-step'
-        />
+        {currentStep < lastIndex && (
+          <SkipButton testID='welcome-skip' onPress={handleSkip}>
+            <SkipText>Pular</SkipText>
+          </SkipButton>
+        )}
 
         <StepContent testID='welcome-step-content'>
           <ActiveStep
             onNext={currentStep < lastIndex ? handleNext : undefined}
+            indicator={indicator}
           />
         </StepContent>
       </Container>

@@ -41,6 +41,16 @@ export const Title = styled.Text<TitleProps>`
       : (theme as ThemeProps).colors.text};
 `;
 
+export const Actions = styled.View`
+  width: 100%;
+  align-items: center;
+`;
+
+export const IndicatorSlot = styled.View`
+  width: 100%;
+  align-items: center;
+`;
+
 export const ButtonContainer = styled.View`
   margin-top: 32px;
 `;

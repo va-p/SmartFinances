@@ -1,6 +1,5 @@
 import React, { ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
 
 import {
   Actions,
@@ -22,6 +21,7 @@ import {
   Title,
 } from './styles';
 
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useTheme } from 'styled-components';
 
 import { BankIcon } from 'phosphor-react-native/src/icons/Bank';

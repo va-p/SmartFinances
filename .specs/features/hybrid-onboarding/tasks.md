@@ -175,10 +175,11 @@ T6 → T7 → T8
 - [ ] Login/Criar conta persist true before routing; base-currency behavior remains intact.
 - [ ] Existing uncommitted import reorder is preserved.
 - [ ] Gates pass: welcome suites, frontend `yarn tsc --noEmit` and scoped ESLint.
-- [ ] Test count: 22 tests pass across welcomeFlow, welcomeAutomation and welcomeBaseCurrency suites.
+- [ ] Test count: 26 tests pass across welcomeFlow, welcomeAutomation and welcomeBaseCurrency suites.
 
 **Tests**: unit + component integration
 **Gate**: build
+**Status**: ✅ Complete — 26 tests passed; scoped ESLint/diagnostics passed; global tsc remains baseline-red outside the feature
 **Commit**: `feat(onboarding): integrate three-step welcome carousel`
 
 ---

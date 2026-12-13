@@ -163,17 +163,17 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| ONB-01 | P1: Carrossel | Tasks | Pending |
-| ONB-02 | P1: Carrossel | Tasks | Pending |
-| ONB-03 | P1: Carrossel | Tasks | Pending |
-| ONB-04 | P1: Carrossel | Tasks | Pending |
-| ONB-05 | P1: Carrossel | Tasks | Pending |
+| ONB-01 | P1: Carrossel | Execute | Implementing |
+| ONB-02 | P1: Carrossel | Execute | Implementing |
+| ONB-03 | P1: Carrossel | Execute | Implementing |
+| ONB-04 | P1: Carrossel | Execute | Implementing |
+| ONB-05 | P1: Carrossel | Execute | Implementing |
 | ONB-06 | P1: Carrossel | Execute | Implementing |
-| ONB-07 | P1: Carrossel | Tasks | Pending |
+| ONB-07 | P1: Carrossel | Execute | Implementing |
 | ONB-08 | P1: Carrossel | Execute | Implementing |
 | ONB-09 | P1: Carrossel | Execute | Implementing |
-| ONB-10 | P1: Carrossel | Tasks | Pending |
-| ONB-11 | P1: Carrossel | Tasks | Pending |
+| ONB-10 | P1: Carrossel | Execute | Implementing |
+| ONB-11 | P1: Carrossel | Execute | Implementing |
 | ONB-12 | P1: Home vazia | Tasks | Pending |
 | ONB-13 | P1: Home vazia | Tasks | Pending |
 | ONB-14 | P1: Home vazia | Tasks | Pending |

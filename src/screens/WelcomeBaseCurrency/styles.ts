@@ -34,6 +34,16 @@ export const SelectButtonContainer = styled.View`
   margin-bottom: 40px;
 `;
 
+export const Actions = styled.View`
+  width: 100%;
+  align-items: center;
+`;
+
+export const IndicatorSlot = styled.View`
+  width: 100%;
+  align-items: center;
+`;
+
 export const ButtonContainer = styled.View`
   width: 50%;
   row-gap: 24px;

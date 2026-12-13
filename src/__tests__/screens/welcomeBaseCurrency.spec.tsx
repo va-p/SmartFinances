@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 
 import { render, fireEvent, act } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components';
@@ -154,20 +155,53 @@ describe('WelcomeBaseCurrency step', () => {
     expect(screen.getAllByText('US Dollar').length).toBe(2);
   });
 
-  // BC-11 — advancing/auth actions never require a currency selection;
-  // the terminal step owns the auth CTAs (Login / Criar conta)
-  it('navigates to sign in and sign up without requiring a selection', () => {
+  // ONB-10/11 — auth actions keep the selected currency and persist the
+  // welcome skip before each navigation.
+  it('persists the welcome skip before navigating to sign in and sign up', () => {
     const screen = renderWithTheme(<WelcomeBaseCurrency />);
+    const setMock = storageConfig.set as jest.Mock;
 
     fireEvent.press(screen.getByText('Login'));
+    expect(setMock).toHaveBeenCalledWith(
+      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
+      true
+    );
     expect(navigateMock()).toHaveBeenCalledWith('/signIn');
+    expect(setMock.mock.invocationCallOrder[0]).toBeLessThan(
+      navigateMock().mock.invocationCallOrder[0]
+    );
 
     fireEvent.press(screen.getByText('Criar uma conta'));
+    expect(setMock).toHaveBeenNthCalledWith(
+      2,
+      `${DATABASE_CONFIGS}.skipWelcomeScreen`,
+      true
+    );
     expect(navigateMock()).toHaveBeenCalledWith('/signUp');
+    expect(setMock.mock.invocationCallOrder[1]).toBeLessThan(
+      navigateMock().mock.invocationCallOrder[1]
+    );
 
-    // no currency was touched by navigating
     expect(useUserConfigs.getState().baseCurrency).toEqual(brl);
-    expect(storageConfig.set).not.toHaveBeenCalled();
+    expect(setMock).not.toHaveBeenCalledWith(
+      `${DATABASE_CONFIGS}.baseCurrency`,
+      expect.anything()
+    );
+  });
+
+  it('ONB-02 places the supplied dots immediately before the auth buttons', () => {
+    const screen = renderWithTheme(
+      <WelcomeBaseCurrency indicator={<Text>dots</Text>} />
+    );
+    const actions = screen.getByTestId('welcome-base-currency-actions');
+    const children = React.Children.toArray(actions.props.children) as Array<
+      React.ReactElement<{ testID: string }>
+    >;
+
+    expect(children.map((child) => child.props.testID)).toEqual([
+      'welcome-base-currency-indicator',
+      'welcome-base-currency-auth-buttons',
+    ]);
   });
 
   // BC-08 — the flow starts with the brand/intro step and ends with this

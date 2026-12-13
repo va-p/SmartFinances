@@ -1,7 +1,9 @@
 import React from 'react';
 import { Platform } from 'react-native';
 import {
+  Actions,
   Container,
+  IndicatorSlot,
   LogoWrapper,
   Logo,
   LogoText,
@@ -15,7 +17,7 @@ import type { WelcomeStepProps } from '@screens/WelcomeFlow';
 
 const LOGO_URL = '@assets/logo.png';
 
-export function Welcome({ onNext }: WelcomeStepProps) {
+export function Welcome({ onNext, indicator }: WelcomeStepProps) {
   return (
     <Container behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <LogoWrapper>
@@ -28,11 +30,15 @@ export function Welcome({ onNext }: WelcomeStepProps) {
         <Title primary>simples</Title> e <Title primary>precisa</Title>
       </Title>
 
-      <ButtonContainer>
-        <Button.Root onPress={() => onNext?.()}>
-          <Button.Text text='Continuar' />
-        </Button.Root>
-      </ButtonContainer>
+      <Actions testID='welcome-actions'>
+        <IndicatorSlot testID='welcome-indicator'>{indicator}</IndicatorSlot>
+
+        <ButtonContainer testID='welcome-continue'>
+          <Button.Root onPress={() => onNext?.()}>
+            <Button.Text text='Continuar' />
+          </Button.Root>
+        </ButtonContainer>
+      </Actions>
     </Container>
   );
 }
