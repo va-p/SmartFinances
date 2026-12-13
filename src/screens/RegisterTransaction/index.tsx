@@ -1437,6 +1437,7 @@ export function RegisterTransaction({
         { text: 'Não, cancelar a exclusão' },
         {
           text: 'Sim, excluir a transação',
+          style: 'destructive',
           onPress: () => handleDeleteTransaction(transactionId),
         },
       ]
