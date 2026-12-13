@@ -235,6 +235,7 @@ T6 → T7 → T8
 
 **Tests**: unit + component integration
 **Gate**: build
+**Status**: ✅ Complete — 9 integration tests + 5 scroll regressions passed; scoped ESLint passed with one pre-existing warning
 **Commit**: `feat(onboarding): wire first-use home actions`
 
 ---

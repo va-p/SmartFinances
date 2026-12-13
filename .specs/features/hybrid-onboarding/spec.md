@@ -176,10 +176,10 @@ O fluxo atual apresenta apenas a marca e a seleção de moeda antes da autentica
 | ONB-11 | P1: Carrossel | Execute | Implementing |
 | ONB-12 | P1: Home vazia | Execute | Implementing |
 | ONB-13 | P1: Home vazia | Execute | Implementing |
-| ONB-14 | P1: Home vazia | Tasks | Pending |
+| ONB-14 | P1: Home vazia | Execute | Implementing |
 | ONB-15 | P1: Home vazia | Execute | Implementing |
-| ONB-16 | P1: Home vazia | Tasks | Pending |
-| ONB-17 | P1: Home vazia | Tasks | Pending |
+| ONB-16 | P1: Home vazia | Execute | Implementing |
+| ONB-17 | P1: Home vazia | Execute | Implementing |
 | ONB-18 | P1: Home vazia | Execute | Implementing |
 | ONB-19 | P1: Home vazia | Execute | Implementing |
 | ONB-20 | P1: Home vazia | Execute | Implementing |
