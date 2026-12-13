@@ -264,6 +264,7 @@ T6 → T7 → T8
 
 **Tests**: unit + component integration
 **Gate**: quick
+**Status**: ✅ Complete — 18 tests passed; scoped ESLint and diagnostics passed
 **Commit**: `feat(onboarding): add transaction spotlight walkthrough`
 
 ---
