@@ -11,7 +11,7 @@ class InAppUpdatePackage : ReactPackage {
     }
 
     override fun createViewManagers(
-            reactContext: ReactApplicationContext
+        reactContext: ReactApplicationContext
     ): List<ViewManager<*, *>> {
         return emptyList()
     }
