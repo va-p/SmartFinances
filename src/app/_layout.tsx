@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import {
+  Appearance,
+  NativeModules,
+  Platform,
+  useColorScheme,
+} from 'react-native';
 
 import * as Font from 'expo-font';
 import { ClerkProvider } from '@clerk/clerk-expo';
@@ -63,6 +68,16 @@ function RootNavigationLayout() {
       setWidgetBridge(WidgetBridge);
     }
   }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !NativeModules.InAppUpdate) return;
+
+    NativeModules.InAppUpdate.checkForUpdates().catch((error: Error) => {
+      // eslint-disable-next-line no-console -- update failures must remain diagnosable.
+      console.warn('[InAppUpdate] Update check failed:', error);
+    });
+  }, []);
+
   useWidgetSnapshotSync();
 
   const { data: currenciesData } =
