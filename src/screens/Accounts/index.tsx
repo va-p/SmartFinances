@@ -1,5 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, RefreshControl, Dimensions } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  RefreshControl,
+  Dimensions,
+  Platform,
+} from 'react-native';
 import {
   Container,
   Header,
@@ -25,6 +31,7 @@ import { useScreenTrace } from '@hooks/useScreenTrace';
 import { useAccountsQuery } from '@hooks/useAccountsQuery';
 import { useTransactionsQuery } from '@hooks/useTransactionsQuery';
 import { useBottomTabBarHeight } from '@hooks/useBottomTabBarHeight';
+import { useSyncAccounts } from '@hooks/useSyncAccounts';
 
 // Utils
 import formatCurrency from '@utils/formatCurrency';
@@ -137,7 +144,6 @@ export function Accounts() {
   const {
     data: transactions,
     isLoading: isLoadingTransactions,
-    refetch: refetchTransactions,
     isRefetching: isRefetchingTransactions,
   } = useTransactionsQuery();
   const {
@@ -148,6 +154,8 @@ export function Accounts() {
     // Net worth must include virtual goal reserves (GOAL-25); list render
     // paths still filter them out below.
   } = useAccountsQuery(true);
+  const { mutate: syncAccounts, isPending: isSyncingAccounts } =
+    useSyncAccounts();
 
   const processedData = useMemo(() => {
     if (!rawAccounts || !transactions) {
@@ -221,10 +229,10 @@ export function Accounts() {
         totalAccountAmountConverted:
           account.currency.code !== baseCurrency.code
             ? formatCurrency(
-                baseCurrency.code,
-                accountBalanceConvertedToBase,
-                false
-              )
+              baseCurrency.code,
+              accountBalanceConvertedToBase,
+              false
+            )
             : undefined,
         // Raw numeric balance preserved for sorting by balance value.
         rawBalance: Number(account.balance),
@@ -493,7 +501,8 @@ export function Accounts() {
   );
 
   function handleRefresh() {
-    Promise.all([refetchTransactions(), refetchAccounts()]);
+    if (isSyncingAccounts) return;
+    syncAccounts();
   }
 
   function handleTouchConnectAccount() {
@@ -863,7 +872,11 @@ export function Accounts() {
             }
             refreshControl={
               <RefreshControl
-                refreshing={isRefetchingTransactions || isRefetchingAccounts}
+                refreshing={
+                  isSyncingAccounts ||
+                  isRefetchingTransactions ||
+                  isRefetchingAccounts
+                }
                 onRefresh={() => handleRefresh()}
               />
             }
@@ -900,7 +913,9 @@ export function Accounts() {
                     refreshControl={
                       <RefreshControl
                         refreshing={
-                          isRefetchingTransactions || isRefetchingAccounts
+                          isSyncingAccounts ||
+                          isRefetchingTransactions ||
+                          isRefetchingAccounts
                         }
                         onRefresh={() => handleRefresh()}
                       />
@@ -929,7 +944,11 @@ export function Accounts() {
           />
 
           {/** SCREEN FOOTER */}
-          <Footer bottomTabHeight={bottomTabHeight - 48}>
+          <Footer
+            bottomTabHeight={
+              Platform.OS === 'android' ? bottomTabHeight : bottomTabHeight - 48
+            }
+          >
             <ButtonGroup>
               <AddAccountButton
                 icon='card'

@@ -238,10 +238,10 @@ T7 → T8
 
 **Done when**:
 
-- [ ] Both controls invoke the same mutation and include its pending state in `refreshing`.
-- [ ] A gesture while pending starts no additional request.
-- [ ] Account modal close still refetches accounts directly.
-- [ ] Full frontend gate and scoped lint pass.
+- [x] Both controls invoke the same mutation and include its pending state in `refreshing`.
+- [x] A gesture while pending starts no additional request.
+- [x] Account modal close still refetches accounts directly.
+- [x] Full frontend gate and scoped lint pass.
 
 **Tests**: integration
 **Gate**: full
