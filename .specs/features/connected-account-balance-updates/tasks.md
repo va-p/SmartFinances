@@ -136,9 +136,9 @@ T7 → T8
 
 **Done when**:
 
-- [ ] Openi calls `/items/:itemId/accounts/:accountId/balance/live` once with Bearer authorization.
-- [ ] Success maps `balance`, `currency`, and nullable `reportedAt`; provider errors retain existing status mapping.
-- [ ] Openi unit tests pass and backend build has no interface implementation errors.
+- [x] Openi calls `/items/:itemId/accounts/:accountId/balance/live` once with Bearer authorization.
+- [x] Success maps `balance`, `currency`, and nullable `reportedAt`; provider errors retain existing status mapping.
+- [x] Openi unit tests pass and backend build has no interface implementation errors.
 
 **Tests**: unit
 **Gate**: quick

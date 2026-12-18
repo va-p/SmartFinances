@@ -120,8 +120,8 @@ Creating a missing transfer counterpart in an Openi-connected account currently 
 | CAB-01 | P1: Same counterpart rule for connected and manual accounts (T1, T2) | Execute | Implementing |
 | CAB-02 | P1: Signed credit/debit deltas use account-currency value (T1, T2) | Execute | Implementing |
 | CAB-03 | P1: Atomic conversion and neutral link-existing (T1, T2) | Execute | Implementing |
-| CAB-04 | P1: List accounts, request live balances, persist absolute values (T1, T3, T4, T8) | Tasks | Pending |
-| CAB-05 | P1: Listed-balance fallback and per-account failure isolation (T1, T3, T4, T8) | Tasks | Pending |
+| CAB-04 | P1: List accounts, request live balances, persist absolute values (T1, T3, T4, T8) | Execute | Implementing |
+| CAB-05 | P1: Listed-balance fallback and per-account failure isolation (T1, T3, T4, T8) | Execute | Implementing |
 | CAB-06 | P1: Start asynchronous resync and return UPDATING (T1, T5, T8) | Tasks | Pending |
 | CAB-07 | P1: Query invalidation, alert copy, and pending refresh state (T1, T6, T7, T8) | Tasks | Pending |
 | CAB-08 | P1: No-integration and partial-failure behavior (T1, T5, T6, T8) | Tasks | Pending |
