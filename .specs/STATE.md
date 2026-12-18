@@ -48,7 +48,7 @@
 - **Trade-off**: `destinationAccount` builder/controller params may hold the source-side account in source mode (origin arg is always the own account; leg types carry direction) — documented at the call site. Single-leg rows cannot be linked later (backend `isPlain` guard) until a follow-up widens it.
 - **Scope**: `src/utils/transactionPayload.ts` (direction + single-leg helpers), `src/screens/RegisterTransaction/index.tsx` (swap control, save branching), `src/controllers/transaction.controller.ts` (`doCreateCounterpart` guard + same-account 400), any future transfer-conversion code.
 - **Date**: 2026-11-16
-- **Status**: active
+- **Status**: superseded by AD-009
 
 ### AD-007
 - **Decision**: The frontend treats manual recurring subscriptions and synced subscription series as two sources of one read model. Synced selection, editing, dismissal, and forecasts never enable transaction recurrence or open RecurrenceSelect; manual behavior remains unchanged.
@@ -64,6 +64,14 @@
 - **Trade-off**: Supersedes AD-004's terminal-step ownership of auth CTAs while preserving its step order `[Welcome, Automation, BaseCurrency]`. Dynamic primary/secondary actions fade only inside the reserved action area; dots never remount during action changes.
 - **Scope**: `src/screens/WelcomeFlow/`, `src/screens/WelcomeFlow/components/WelcomeFooter/`, `src/screens/Welcome/`, `src/screens/WelcomeAutomation/`, `src/screens/WelcomeBaseCurrency/` and `src/components/StepIndicator/`.
 - **Date**: 2026-12-13
+- **Status**: active
+
+### AD-009
+- **Decision**: Creating a missing transfer counterpart always applies its signed balance delta, including when the counterpart account has a `bankingIntegrationId`; linking two existing transactions remains balance-neutral.
+- **Reason**: Openi does not reliably refresh every investment account, and matured positions can disappear before their balances update. A local delta protects the user from indefinitely stale connected-account balances.
+- **Trade-off**: Supersedes AD-006. A provider balance that already includes the transfer can temporarily double-count the counterpart effect until the next absolute provider sync; this is preferable to balances that never correct themselves.
+- **Scope**: `../smart-finances-backend/src/controllers/transaction.controller.ts` counterpart creation and any future transfer-conversion flow. Existing-provider absolute balance overwrites remain authoritative when a later sync completes.
+- **Date**: 2026-12-18
 - **Status**: active
 
 ## Handoff
