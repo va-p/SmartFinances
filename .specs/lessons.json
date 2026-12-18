@@ -6,42 +6,6 @@
   "next_id": 32,
   "lessons": [
     {
-      "id": "L-011",
-      "key": "surviving_mutant::when asserting fraction digit rounding use fixtures with more decimals than either candidate precision so 2dp and 8dp assertions cannot both pass",
-      "text": "When asserting fraction-digit rounding, use fixtures with more decimals than either candidate precision so 2dp and 8dp assertions cannot both pass.",
-      "signal": "surviving_mutant",
-      "scope": "src/utils/buildNetWorthEvolution.ts",
-      "status": "candidate",
-      "features": [
-        "net-worth-consistency"
-      ],
-      "recurrence": 1,
-      "harmful": 0,
-      "evidence": [
-        "src/utils/buildNetWorthEvolution.test.ts:305 (src/utils/buildNetWorthEvolution.ts)"
-      ],
-      "created": "2026-10-30T14:28:40Z",
-      "last_seen": "2026-10-30T14:28:40Z"
-    },
-    {
-      "id": "L-012",
-      "key": "surviving_mutant::when a generated child inherits several parent flags assert every inherited field in the generator test not just the primary flag",
-      "text": "When a generated child inherits several parent flags, assert every inherited field in the generator test, not just the primary flag",
-      "signal": "surviving_mutant",
-      "scope": "backend-tests",
-      "status": "candidate",
-      "features": [
-        "recurring-subscription-selectors"
-      ],
-      "recurrence": 1,
-      "harmful": 0,
-      "evidence": [
-        "validation (backend-tests)"
-      ],
-      "created": "2026-11-01T20:32:40Z",
-      "last_seen": "2026-11-01T20:32:40Z"
-    },
-    {
       "id": "L-013",
       "key": "surviving_mutant::keep period filtering logic in testable utils instead of inline screen code so the jest gate can kill guard removal mutants",
       "text": "Keep period-filtering logic in testable utils instead of inline screen code so the jest gate can kill guard-removal mutants",

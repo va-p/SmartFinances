@@ -14,18 +14,6 @@ _none_
 
 Seen once or not yet corroborated. Tracked, not trusted.
 
-### L-011 - When asserting fraction-digit rounding, use fixtures with more decimals than either candidate precision so 2dp and 8dp assertions cannot both pass.
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `src/utils/buildNetWorthEvolution.ts` · harmful: 0
-- features: net-worth-consistency
-- evidence: src/utils/buildNetWorthEvolution.test.ts:305 (src/utils/buildNetWorthEvolution.ts)
-- last seen: 2026-10-30T14:28:40Z
-
-### L-012 - When a generated child inherits several parent flags, assert every inherited field in the generator test, not just the primary flag
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `backend-tests` · harmful: 0
-- features: recurring-subscription-selectors
-- evidence: validation (backend-tests)
-- last seen: 2026-11-01T20:32:40Z
-
 ### L-013 - Keep period-filtering logic in testable utils instead of inline screen code so the jest gate can kill guard-removal mutants
 - signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
 - features: exclude-future-transactions
