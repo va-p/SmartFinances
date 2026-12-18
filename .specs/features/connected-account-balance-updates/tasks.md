@@ -187,10 +187,10 @@ T7 → T8
 
 **Done when**:
 
-- [ ] Immediate refresh completes before resync; accepted integrations become `UPDATING` and return `status = "UPDATING"`.
-- [ ] No integrations returns `SYNCED` without provider calls; restricted integrations fail before any provider refresh.
-- [ ] Resync failure returns 503 without rolling back immediate writes, and existing transaction-sync tests remain green.
-- [ ] Full backend gate and backend build pass.
+- [x] Immediate refresh completes before resync; accepted integrations become `UPDATING` and return `status = "UPDATING"`.
+- [x] No integrations returns `SYNCED` without provider calls; restricted integrations fail before any provider refresh.
+- [x] Resync failure returns 503 without rolling back immediate writes, and existing transaction-sync tests remain green.
+- [x] Full backend gate and backend build pass.
 
 **Tests**: integration
 **Gate**: full
