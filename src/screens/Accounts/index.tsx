@@ -1,11 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  RefreshControl,
-  Dimensions,
-  Platform,
-} from 'react-native';
+import { Alert, FlatList, RefreshControl, Dimensions } from 'react-native';
 import {
   Container,
   Header,
@@ -229,10 +223,10 @@ export function Accounts() {
         totalAccountAmountConverted:
           account.currency.code !== baseCurrency.code
             ? formatCurrency(
-              baseCurrency.code,
-              accountBalanceConvertedToBase,
-              false
-            )
+                baseCurrency.code,
+                accountBalanceConvertedToBase,
+                false
+              )
             : undefined,
         // Raw numeric balance preserved for sorting by balance value.
         rawBalance: Number(account.balance),
@@ -944,11 +938,7 @@ export function Accounts() {
           />
 
           {/** SCREEN FOOTER */}
-          <Footer
-            bottomTabHeight={
-              Platform.OS === 'android' ? bottomTabHeight : bottomTabHeight - 48
-            }
-          >
+          <Footer bottomTabHeight={bottomTabHeight - 48}>
             <ButtonGroup>
               <AddAccountButton
                 icon='card'

@@ -66,6 +66,12 @@ T5 → T6 → T7
 T7 → T8
 ```
 
+### Phase 5: Verification scope cleanup
+
+```
+T8 → T9
+```
+
 ---
 
 ## Task Breakdown
@@ -274,18 +280,44 @@ T7 → T8
 
 ---
 
+### T9: Remove unrelated Accounts layout changes
+
+**What**: Restore the pre-feature Android footer and currency formatting in the committed feature diff while preserving CAB wiring and the user's separate footer work outside the commit.
+**Where**: `SmartFinances/src/screens/Accounts/index.tsx`
+**Depends on**: T8
+**Reuses**: Existing CAB refresh tests and the pre-feature Accounts layout
+**Requirement**: CAB-07
+
+**Tools**:
+
+- MCP: NONE
+- Skill: `tlc-spec-driven`
+
+**Done when**:
+
+- [x] The committed Accounts diff contains only refresh-related changes, with no `Platform`, footer, or unrelated formatting delta.
+- [x] All eight focused frontend tests pass and scoped lint has no diagnostics beyond the four pre-feature indentation errors.
+- [x] The user's Android footer work is restored as uncommitted working-tree content and is not included in the feature commit.
+
+**Tests**: integration
+**Gate**: full
+**Commit**: `fix(accounts): keep refresh changes scoped`
+
+---
+
 ## Phase Execution Map
 
 ```
-Phase 1 → Phase 2 → Phase 3 → Phase 4
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5
 
 Phase 1: T1 → T2 → T3
 Phase 2: T4 → T5
 Phase 3: T6 → T7
 Phase 4: T8
+Phase 5: T9
 ```
 
-Execution is strictly sequential. Eight tasks fit one inline batch, so no batch worker sub-agents are offered. A fresh independent Verifier still runs automatically after T8.
+Execution is strictly sequential. The original eight tasks fit one inline batch. T9 is the independent Verifier's required scope-fix task, and re-verification follows it automatically.
 
 ---
 
@@ -301,6 +333,7 @@ Execution is strictly sequential. Eight tasks fit one inline batch, so no batch 
 | T6: Create Accounts mutation | 1 hook + co-located tests | ✅ Granular |
 | T7: Wire Accounts refresh | 1 screen handler + two existing controls + co-located tests | ✅ Granular |
 | T8: Document account sync | 1 documentation section | ✅ Granular |
+| T9: Remove unrelated Accounts layout changes | 1 scope-restoration unit | ✅ Granular |
 
 ---
 
@@ -316,6 +349,7 @@ Execution is strictly sequential. Eight tasks fit one inline batch, so no batch 
 | T6 | T5 | T5 → T6 | ✅ Match |
 | T7 | T6 | T6 → T7 | ✅ Match |
 | T8 | T7 | T7 → T8 | ✅ Match |
+| T9 | T8 | T8 → T9 | ✅ Match |
 
 ---
 
@@ -331,3 +365,4 @@ Execution is strictly sequential. Eight tasks fit one inline batch, so no batch 
 | T6 | Frontend mutation hook | unit | unit | ✅ OK |
 | T7 | Frontend Accounts screen | integration | integration | ✅ OK |
 | T8 | Documentation/configuration | none | none | ✅ OK |
+| T9 | Frontend Accounts screen | integration | integration | ✅ OK |
