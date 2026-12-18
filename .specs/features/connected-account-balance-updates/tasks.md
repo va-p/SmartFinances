@@ -161,10 +161,10 @@ T7 → T8
 
 **Done when**:
 
-- [ ] Live `1520.35` persists as `1520.35`; `501`, `502`, missing capability, and other failures persist the listed balance without a second live call.
-- [ ] One account failure does not block later accounts; list failure does not block later integrations.
-- [ ] Repeated completed calls perform exactly one new live request per returned account and never compound balances.
-- [ ] Quick backend gate passes with no deleted or skipped tests.
+- [x] Live `1520.35` persists as `1520.35`; `501`, `502`, missing capability, and other failures persist the listed balance without a second live call.
+- [x] One account failure does not block later accounts; list failure does not block later integrations.
+- [x] Repeated completed calls perform exactly one new live request per returned account and never compound balances.
+- [x] Quick backend gate passes with no deleted or skipped tests.
 
 **Tests**: unit
 **Gate**: quick
