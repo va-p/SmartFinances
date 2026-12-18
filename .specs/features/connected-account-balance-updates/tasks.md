@@ -110,10 +110,10 @@ T7 → T8
 
 **Done when**:
 
-- [ ] Connected `TRANSFER_DEBIT` and `TRANSFER_CREDIT` counterparts produce `-500` and `+500` destination deltas respectively.
-- [ ] Converted account-currency values drive the delta; manual and connected accounts use the same path.
-- [ ] Existing link-existing tests still prove no extra counterpart write.
-- [ ] Quick backend gate passes with no deleted or skipped tests.
+- [x] Connected `TRANSFER_DEBIT` and `TRANSFER_CREDIT` counterparts produce `-500` and `+500` destination deltas respectively.
+- [x] Converted account-currency values drive the delta; manual and connected accounts use the same path.
+- [x] Existing link-existing tests still prove no extra counterpart write.
+- [x] Quick backend gate passes with no deleted or skipped tests.
 
 **Tests**: unit
 **Gate**: quick
