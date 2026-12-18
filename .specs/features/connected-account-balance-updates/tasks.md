@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/connected-account-balance-updates/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ---
 
@@ -264,9 +264,9 @@ T7 → T8
 
 **Done when**:
 
-- [ ] README documents route, immediate live/fallback behavior, asynchronous completion, and no polling.
-- [ ] All tasks are marked complete and requirement coverage has zero unmapped entries.
-- [ ] Build gate passes and the tree is ready for the independent Verifier.
+- [x] README documents route, immediate live/fallback behavior, asynchronous completion, and no polling.
+- [x] All tasks are marked complete and requirement coverage has zero unmapped entries.
+- [x] Build gate passes and the tree is ready for the independent Verifier.
 
 **Tests**: none
 **Gate**: build

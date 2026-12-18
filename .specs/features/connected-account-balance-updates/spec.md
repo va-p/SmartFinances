@@ -127,7 +127,7 @@ Creating a missing transfer counterpart in an Openi-connected account currently 
 | CAB-08 | P1: No-integration and partial-failure behavior (T1, T5, T6, T8) | Execute | Implementing |
 | CAB-09 | P1: Authentication and restricted-integration boundary (T1, T5, T8) | Execute | Implementing |
 
-**Coverage:** 9 total, 9 mapped to tasks, 0 unmapped.
+**Coverage:** 9 total, 9 mapped to tasks, 0 unmapped. T1-T8 complete; independent verification pending.
 
 ---
 
