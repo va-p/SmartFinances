@@ -76,14 +76,14 @@
 
 ## Handoff
 
-- **Feature**: hybrid-onboarding (`.specs/features/hybrid-onboarding/`) — original feature Verifier PASS; follow-up UI refinements implemented, including AD-008 fixed-footer structure.
-- **Phase / Task**: original T1–T10 and closing commits through `4e09aa4`; follow-up UI refinements committed in `296e72a`, with AD-008 and the expanding-dots convention included in the closing documentation commit.
-- **Completed**: original onboarding plus opaque cards, standardized titles/buttons/safe-area footers, scroll-driven expanding dots, and a single `WelcomeFooter` outside the horizontal pager. The shell now owns auth actions and changes the active step only on `onMomentumScrollEnd`; action transitions do not remount dots.
-- **Validation**: latest UI gate 132/132 tests across 17 suites and scoped ESLint clean. Original independent validation remains 36/36 ACs, 5/5 edge cases and `validate_state.py` PASS; follow-up UI changes have not had a separate independent Verifier pass.
-- **In-progress**: native device QA — fixed footer during real swipes, expanding dots, bottom sheets, rotation/relayout and app background/reopen on iOS and Android.
-- **Next step**: run native UAT for the fixed-footer pager and, if desired, an independent review of the follow-up UI commits. Push/deploy still requires explicit user approval.
-- **Blockers**: native UAT is unavailable in this environment. Global `yarn tsc --noEmit` remains baseline-red outside the feature; `WelcomeBaseCurrency` retains the pre-existing `BottomSheetModal` ref diagnostic, `RegisterTransaction/index.tsx` retains 11 pre-existing lint errors and Home retains the pre-existing `selectedCount` warning.
-- **Uncommitted files**: none after the follow-up implementation and conventions commits.
-- **Branch**: `feat/user-onboarding` (local only; do not push without explicit go-ahead).
-- **Lessons**: L-022–L-031 were recorded as candidates during the initial FAIL; no new or duplicated lessons were needed on PASS.
-- **Test-infra notes**: use Jest `--watchman=false`; scoped lint is clean for feature fixes. Backend `yarn build` passes.
+- **Feature**: connected-account-balance-updates (`.specs/features/connected-account-balance-updates/`) — COMPLETE
+- **Phase / Task**: T1-T9 complete; independent Verifier PASS after T9 scope cleanup (`validation.md`, 16/16 ACs, 5/5 edge cases, 3/3 sensor kills; `validate_state.py` clean).
+- **Completed**: AD-009 counterpart balance deltas for connected and manual accounts, Openi live-balance capability with listed fallback, `GET /banking-integration/sync/accounts`, and hybrid Accounts pull-to-refresh with query invalidation, pending guards, and alerts.
+- **Validation**: frontend 8/8 focused tests across 3 suites; backend 684/688 full tests with only the four pre-existing HIDE-06 failures; backend build clean; Accounts scoped lint has only the four pre-feature indentation diagnostics.
+- **In-progress**: none code-related. Native device UAT remains unavailable in this environment.
+- **Next step**: on a device, verify live-balance refresh, listed fallback, and transfer conversion for a stale/matured investment account. Push/deploy requires separate explicit approval.
+- **Blockers**: the four HIDE-06 backend failures and four Accounts indentation diagnostics are pre-existing and unchanged; no new feature failures remain.
+- **Uncommitted files**: existing user-owned native/theme/screen edits remain untouched. The Android footer change in `src/screens/Accounts/index.tsx` is intentionally uncommitted and excluded from the feature. `.specs/LESSONS.md` and `.specs/lessons.json` also retain prior user changes.
+- **Branch**: `fix/update-balance-in-investments-connected-accounts` (local only; do not push without explicit go-ahead).
+- **Lessons**: none added; final independent validation is clean.
+- **Test-infra notes**: use Jest `--watchman=false`; backend `yarn build` passes.

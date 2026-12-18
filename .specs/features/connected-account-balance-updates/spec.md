@@ -6,10 +6,10 @@ Creating a missing transfer counterpart in an Openi-connected account currently 
 
 ## Goals
 
-- [ ] Apply every newly created transfer counterpart's signed balance delta, regardless of whether its account is connected.
-- [ ] Refresh bank balances immediately through Openi live balance, with the last synchronized account balance as fallback.
-- [ ] Trigger the existing asynchronous item resync for investments and other account data from the Accounts screen.
-- [ ] Keep local queries, loading indicators, and user feedback consistent with the refresh outcome.
+- [x] Apply every newly created transfer counterpart's signed balance delta, regardless of whether its account is connected.
+- [x] Refresh bank balances immediately through Openi live balance, with the last synchronized account balance as fallback.
+- [x] Trigger the existing asynchronous item resync for investments and other account data from the Accounts screen.
+- [x] Keep local queries, loading indicators, and user feedback consistent with the refresh outcome.
 
 ## Out of Scope
 
@@ -117,23 +117,23 @@ Creating a missing transfer counterpart in an Openi-connected account currently 
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| CAB-01 | P1: Same counterpart rule for connected and manual accounts (T1, T2) | Execute | Implementing |
-| CAB-02 | P1: Signed credit/debit deltas use account-currency value (T1, T2) | Execute | Implementing |
-| CAB-03 | P1: Atomic conversion and neutral link-existing (T1, T2) | Execute | Implementing |
-| CAB-04 | P1: List accounts, request live balances, persist absolute values (T1, T3, T4, T8) | Execute | Implementing |
-| CAB-05 | P1: Listed-balance fallback and per-account failure isolation (T1, T3, T4, T8) | Execute | Implementing |
-| CAB-06 | P1: Start asynchronous resync and return UPDATING (T1, T5, T8) | Execute | Implementing |
-| CAB-07 | P1: Query invalidation, alert copy, and pending refresh state (T1, T6, T7, T8, T9) | Execute | Implementing |
-| CAB-08 | P1: No-integration and partial-failure behavior (T1, T5, T6, T8) | Execute | Implementing |
-| CAB-09 | P1: Authentication and restricted-integration boundary (T1, T5, T8) | Execute | Implementing |
+| CAB-01 | P1: Same counterpart rule for connected and manual accounts (T1, T2) | Verified | ✅ Verified |
+| CAB-02 | P1: Signed credit/debit deltas use account-currency value (T1, T2) | Verified | ✅ Verified |
+| CAB-03 | P1: Atomic conversion and neutral link-existing (T1, T2) | Verified | ✅ Verified |
+| CAB-04 | P1: List accounts, request live balances, persist absolute values (T1, T3, T4, T8) | Verified | ✅ Verified |
+| CAB-05 | P1: Listed-balance fallback and per-account failure isolation (T1, T3, T4, T8) | Verified | ✅ Verified |
+| CAB-06 | P1: Start asynchronous resync and return UPDATING (T1, T5, T8) | Verified | ✅ Verified |
+| CAB-07 | P1: Query invalidation, alert copy, and pending refresh state (T1, T6, T7, T8, T9) | Verified | ✅ Verified |
+| CAB-08 | P1: No-integration and partial-failure behavior (T1, T5, T6, T8) | Verified | ✅ Verified |
+| CAB-09 | P1: Authentication and restricted-integration boundary (T1, T5, T8) | Verified | ✅ Verified |
 
-**Coverage:** 9 total, 9 mapped to tasks, 0 unmapped. T1-T9 complete; independent re-verification pending.
+**Coverage:** 9 total, 9 mapped to tasks, 0 unmapped. T1-T9 complete; independent Verifier PASS (`validation.md`).
 
 ---
 
 ## Success Criteria
 
-- [ ] Connected and manual counterpart accounts receive identical signed balance updates for both transfer directions and converted amounts.
-- [ ] A user-initiated Accounts refresh persists live bank balances, falls back without aborting other accounts, and starts the existing asynchronous resync.
-- [ ] The Accounts screen exposes immediate persisted balances through query refetch and accurately reports background updating or failure.
-- [ ] Backend and frontend tests derive from these criteria and pass, followed by independent verification and a discrimination sensor.
+- [x] Connected and manual counterpart accounts receive identical signed balance updates for both transfer directions and converted amounts.
+- [x] A user-initiated Accounts refresh persists live bank balances, falls back without aborting other accounts, and starts the existing asynchronous resync.
+- [x] The Accounts screen exposes immediate persisted balances through query refetch and accurately reports background updating or failure.
+- [x] Backend and frontend tests derive from these criteria and pass, followed by independent verification and a discrimination sensor.
