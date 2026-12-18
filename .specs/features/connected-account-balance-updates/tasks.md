@@ -213,9 +213,9 @@ T7 → T8
 
 **Done when**:
 
-- [ ] `UPDATING` shows exactly one background alert; `SYNCED` shows none.
-- [ ] Success and error both invalidate `accounts` and `transactions`; error shows the failure alert.
-- [ ] Quick frontend gate and scoped lint pass.
+- [x] `UPDATING` shows exactly one background alert; `SYNCED` shows none.
+- [x] Success and error both invalidate `accounts` and `transactions`; error shows the failure alert.
+- [x] Quick frontend gate and scoped lint pass.
 
 **Tests**: unit
 **Gate**: quick
