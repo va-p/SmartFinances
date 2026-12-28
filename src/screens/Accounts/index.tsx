@@ -1,5 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, FlatList, RefreshControl, Dimensions } from 'react-native';
+import {
+  Alert,
+  FlatList,
+  RefreshControl,
+  Dimensions,
+  Platform,
+} from 'react-native';
 import {
   Container,
   Header,
@@ -938,7 +944,11 @@ export function Accounts() {
           />
 
           {/** SCREEN FOOTER */}
-          <Footer bottomTabHeight={bottomTabHeight - 48}>
+          <Footer
+            bottomTabHeight={
+              Platform.OS === 'android' ? bottomTabHeight : bottomTabHeight - 48
+            }
+          >
             <ButtonGroup>
               <AddAccountButton
                 icon='card'
