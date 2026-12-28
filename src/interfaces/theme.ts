@@ -31,6 +31,8 @@ type Colors = {
 
   overlay: string;
   overlay10: string;
+  overlay50: string;
+  overlay60: string;
   overlayGray: string;
 
   chartRule: string;

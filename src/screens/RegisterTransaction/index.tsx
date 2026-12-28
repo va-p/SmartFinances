@@ -39,9 +39,9 @@ import {
 import { useTagsQuery } from '@hooks/useTagsQuery';
 import { useScreenTrace } from '@hooks/useScreenTrace';
 import { useAccountsQuery } from '@hooks/useAccountsQuery';
+import { useTransferDirection } from '@hooks/useTransferDirection';
 import { useBulkTransactionsQuery } from '@hooks/useBulkTransactionsQuery';
 import { useTransactionDetailQuery } from '@hooks/useTransactionDetailQuery';
-import { useTransferDirection } from '@hooks/useTransferDirection';
 
 // Utils
 import {
@@ -72,9 +72,9 @@ import {
   resolveRecurrenceSaved,
   resolveSubscriptionSwitch,
 } from '@utils/subscriptionDesignation';
+import { formatQuotaMessage } from '@utils/quotaMessage';
 import { computeKeyboardOverlap } from '@utils/keyboardScroll';
 import { pickDefaultAccount } from '@utils/pickDefaultAccount';
-import { formatQuotaMessage } from '@utils/quotaMessage';
 
 // Dependencies
 import {
@@ -98,7 +98,6 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 // Icons
 import { XIcon } from 'phosphor-react-native/src/icons/X';
-import { QuestionIcon } from 'phosphor-react-native/src/icons/Question';
 import { TagIcon } from 'phosphor-react-native/src/icons/Tag';
 import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { ImageIcon } from 'phosphor-react-native/src/icons/Image';
@@ -106,6 +105,7 @@ import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
 import { RepeatIcon } from 'phosphor-react-native/src/icons/Repeat';
 import { ReceiptIcon } from 'phosphor-react-native/src/icons/Receipt';
 import { CalendarIcon } from 'phosphor-react-native/src/icons/Calendar';
+import { QuestionIcon } from 'phosphor-react-native/src/icons/Question';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
 
@@ -129,10 +129,10 @@ import { useRegisterTransactionTour } from '@screens/RegisterTransaction/compone
 
 // Screens
 import { AccountSelect } from '@screens/AccountSelect';
-import { TransactionSelect } from '@screens/TransactionSelect';
 import { CategorySelect } from '@screens/CategorySelect';
 import { CurrencySelect } from '@screens/CurrencySelect';
 import { RecurrenceSelect } from '@screens/RecurrenceSelect';
+import { TransactionSelect } from '@screens/TransactionSelect';
 
 // Storages
 import { useUser } from '@stores/userStorage';
@@ -148,9 +148,9 @@ import api from '@api/api';
 
 // Interfaces
 import { ThemeProps } from '@interfaces/theme';
-import { TransactionProps } from '@interfaces/transactions';
 import { AccountProps } from '@interfaces/accounts';
 import { CategoryProps } from '@interfaces/categories';
+import { TransactionProps } from '@interfaces/transactions';
 import { CurrencyProps, TransactionCurrencyProps } from '@interfaces/currencies';
 
 // Form

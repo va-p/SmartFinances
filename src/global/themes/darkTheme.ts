@@ -32,6 +32,8 @@ export default {
 
     overlay: 'rgba(255, 255, 255, 0.1)',
     overlay10: 'rgba(255, 255, 255, 0.05)',
+    overlay50: 'rgba(255, 255, 255, 0.5)',
+    overlay60: 'rgba(255, 255, 255, 0.6)',
     overlayGray: 'rgba(100, 100, 100, 0.1)',
 
     chartRule: 'rgba(255, 255, 255, 0.1)',

@@ -20,7 +20,7 @@ export function useSyncTransactions() {
       if (response.data.status === 'UPDATING') {
         Alert.alert(
           'Atualização em andamento',
-          'Suas contas estão sendo sincronizadas em segundo plano. Avisaremos quando novas transações estiverem disponíveis.'
+          'Suas contas estão sendo sincronizadas em segundo plano. Em breve suas transações estarão disponíveis.'
         );
       }
     },

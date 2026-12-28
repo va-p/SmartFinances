@@ -4,7 +4,7 @@ import { ConnectedAccountsList, Container, Footer } from './styles';
 
 import axios from 'axios';
 import { useTheme } from 'styled-components';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 import { useBenefits } from '@stores/benefitsStorage';
 import { BANKING_CALLBACK_URL } from '@utils/openiConnect';

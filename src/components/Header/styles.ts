@@ -49,7 +49,7 @@ export const ButtonShape = styled.View`
 `;
 
 export const TitleContainer = styled.View`
-  max-width: 84%;
+  max-width: 70%;
 `;
 
 export const Title = styled.Text.attrs({

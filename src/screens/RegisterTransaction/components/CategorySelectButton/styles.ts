@@ -26,7 +26,7 @@ export const Container = styled(RectButton).attrs({
   height: 60px;
   align-items: center;
   justify-content: center;
-  background-color: ${({ theme }) => (theme as ThemeProps).colors.overlay10};
+  background-color: ${({ theme }) => (theme as ThemeProps).colors.overlay50};
   border-radius: 30px;
 `;
 
