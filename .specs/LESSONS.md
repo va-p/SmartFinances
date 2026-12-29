@@ -14,42 +14,6 @@ _none_
 
 Seen once or not yet corroborated. Tracked, not trusted.
 
-### L-013 - Keep period-filtering logic in testable utils instead of inline screen code so the jest gate can kill guard-removal mutants
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
-- features: exclude-future-transactions
-- evidence: M3 src/screens/Overview/index.tsx:183 (screens)
-- last seen: 2026-11-02T20:51:41Z
-
-### L-014 - Give every optional component prop an explicit default so react/require-default-props stays green
-- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `lint` · harmful: 0
-- features: transfer-link
-- evidence: src/screens/RegisterTransaction/index.tsx:174 (lint)
-- last seen: 2026-11-02T21:52:39Z
-
-### L-015 - Screen-wiring acceptance criteria with no render harness get explicit manual-QA items in the validation report instead of unit-test claims
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `screens` · harmful: 0
-- features: transfer-link
-- evidence: TLINK-03 (screens)
-- last seen: 2026-11-02T21:52:39Z
-
-### L-016 - Never assert masked/redacted output against the module's own exported constant; assert the literal so mask mutants die in the closest suite.
-- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `src/widgets` · harmful: 0
-- features: home-widgets
-- evidence: src/widgets/__tests__/buildWidgetSnapshot.test.ts:184-187 (src/widgets)
-- last seen: 2026-11-10T01:35:01Z
-
-### L-017 - Pin widget chart contract in spec (donut time-window, bar bucketing/caps per size) or native caps drift silently.
-- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `spec` · harmful: 0
-- features: home-widgets
-- evidence: WDG-25/donut + WDG-12/bars (spec)
-- last seen: 2026-11-10T01:35:01Z
-
-### L-018 - Native edits that cannot compile locally must be verified through the user's working build invocation before committing, never by inspection alone.
-- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `native-kotlin` · harmful: 0
-- features: home-widgets
-- evidence: targets/widgets-android/java/com/vap/smartfinances/widgets/WidgetSnapshot.kt (native-kotlin)
-- last seen: 2026-11-11T19:13:20Z
-
 ### L-019 - Negative requirements (bulk SHALL NOT offer X) need absence-asserting unit tests, not inspection-only evidence.
 - signal: `ac_gap` · recurrence: 1 feature(s) · scope: `frontend/utils` · harmful: 0
 - features: transfer-correction
