@@ -114,7 +114,7 @@ export function Budgets() {
           }}
         />
 
-        <Footer style={{ paddingBottom: Platform.OS === 'ios' ? bottomTabBarHeight - 56 : bottomTabBarHeight - 16 }}>
+        <Footer style={{ paddingBottom: Platform.OS === 'ios' ? bottomTabBarHeight - 32 : bottomTabBarHeight - 16 }}>
           <Button.Root onPress={() => handleOpenRegisterBudgetModal()}>
             <Button.Text text='Criar novo orçamento' />
           </Button.Root>

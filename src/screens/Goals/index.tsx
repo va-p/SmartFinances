@@ -232,7 +232,7 @@ export function Goals() {
           style={{
             paddingBottom:
               Platform.OS === 'ios'
-                ? bottomTabBarHeight - 56
+                ? bottomTabBarHeight - 32
                 : bottomTabBarHeight - 16,
           }}
         >
