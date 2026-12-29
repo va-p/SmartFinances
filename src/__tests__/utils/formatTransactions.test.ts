@@ -1,6 +1,7 @@
-import { formatTransactions } from '../formatTransactions';
+import formatCurrency from '@utils/formatCurrency';
+import { formatTransactions } from '@utils/formatTransactions';
 
-import { TransactionProps } from '../../interfaces/transactions';
+import { TransactionProps } from '@interfaces/transactions';
 
 const brl = { id: 1, name: 'Brazilian Real', code: 'BRL', symbol: 'R$' } as const;
 const usd = { id: 2, name: 'US Dollar', code: 'USD', symbol: '$' } as const;
@@ -125,5 +126,36 @@ describe('formatTransactions', () => {
     ]);
 
     expect(mapped.account.hide).toBe(true);
+  });
+
+  it('ITC-05 formats original USD and converted BRL amounts separately', () => {
+    const base = makeTransaction();
+    const [mapped] = formatTransactions([
+      makeTransaction({
+        amount: -40,
+        amount_in_account_currency: 233.6,
+        currency: usd,
+        account: { ...base.account, currency: brl },
+      }),
+    ]);
+
+    expect(mapped.amount_formatted).toContain('US$');
+    expect(mapped.amount_formatted).toContain('40,00');
+    expect(mapped.amount_formatted).not.toContain('R$');
+    expect(mapped.amount_in_account_currency_formatted).toContain('R$');
+    expect(mapped.amount_in_account_currency_formatted).toContain('233,60');
+  });
+
+  it('ITC-07 accepts uncataloged codes and preserves BTC precision', () => {
+    const [mapped] = formatTransactions([
+      makeTransaction({
+        amount: -40,
+        currency: { id: 1, name: 'CHF', code: 'CHF', symbol: 'CHF' },
+      }),
+    ]);
+
+    expect(mapped.amount_formatted).toContain('CHF');
+    expect(mapped.amount_formatted).toContain('40,00');
+    expect(formatCurrency('BTC', 0.123456789, false)).toContain('0,12345679');
   });
 });

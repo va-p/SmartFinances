@@ -1,32 +1,42 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, RefreshControl } from 'react-native';
-import { Container } from './styles';
+import { Container, ExpandedAccountsContainer } from './styles';
 
-import { FlatList } from 'react-native-gesture-handler';
-
-import { useTheme } from 'styled-components';
-import { BankIcon } from 'phosphor-react-native/src/icons/Bank';
-import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
-import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
-import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
-
-import { AccountListItem } from '@components/AccountListItem';
-import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
-import { Load } from '@components/Button/components/Load';
-import { ListEmptyComponent } from '@components/ListEmptyComponent';
-
-import { AccountProps, AccountTypes } from '@interfaces/accounts';
-import { ThemeProps } from '@interfaces/theme';
+// Hooks
 import { useAccountsQuery } from '@hooks/useAccountsQuery';
-import { useQuotes } from '@stores/quotesStorage';
-import { useUserConfigs } from '@stores/userConfigsStorage';
-import { convertCurrency } from '@utils/convertCurrency';
-import formatCurrency from '@utils/formatCurrency';
+
+// Utils
 import {
   InvestmentAccount,
   InvestmentGroup,
   groupInvestments,
 } from '@utils/groupInvestments';
+import formatCurrency from '@utils/formatCurrency';
+import { convertCurrency } from '@utils/convertCurrency';
+
+// Dependencies
+import { useTheme } from 'styled-components';
+import { FlatList } from 'react-native-gesture-handler';
+
+// Icons
+import { BankIcon } from 'phosphor-react-native/src/icons/Bank';
+import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
+import { CreditCardIcon } from 'phosphor-react-native/src/icons/CreditCard';
+import { CurrencyBtcIcon } from 'phosphor-react-native/src/icons/CurrencyBtc';
+
+// Components
+import { Load } from '@components/Button/components/Load';
+import { AccountListItem } from '@components/AccountListItem';
+import { ListEmptyComponent } from '@components/ListEmptyComponent';
+import { InvestmentGroupListItem } from '@components/InvestmentGroupListItem';
+
+// Storages
+import { useQuotes } from '@stores/quotesStorage';
+import { useUserConfigs } from '@stores/userConfigsStorage';
+
+// Interfaces
+import { ThemeProps } from '@interfaces/theme';
+import { AccountProps, AccountTypes } from '@interfaces/accounts';
 
 type Props = {
   account?: AccountProps;
@@ -246,9 +256,9 @@ export function AccountSelect({
               />
               {expanded &&
                 item.group.members.map((member, memberIndex) => (
-                  <React.Fragment key={String(member.id)}>
+                  <ExpandedAccountsContainer key={String(member.id)}>
                     {renderAccount(member, memberIndex)}
-                  </React.Fragment>
+                  </ExpandedAccountsContainer>
                 ))}
             </>
           );
@@ -260,6 +270,7 @@ export function AccountSelect({
             onRefresh={refetchAccounts}
           />
         }
+        showsVerticalScrollIndicator={false}
         style={{ flex: 1, width: '100%' }}
       />
     </Container>

@@ -20,16 +20,43 @@ type Props = {
 export function PremiumPackageListItem({ data, onPress }: Props) {
   const theme: ThemeProps = useTheme();
 
+  function getPeriodKey(): 'ANNUAL' | 'SIX_MONTH' | 'MONTHLY' {
+    if (
+      data.packageType === 'SIX_MONTH' ||
+      data.product.subscriptionPeriod === 'P6M' ||
+      data.product.identifier.includes('biannual')
+    ) {
+      return 'SIX_MONTH';
+    }
+
+    if (
+      data.packageType === 'ANNUAL' ||
+      data.product.subscriptionPeriod === 'P1Y' ||
+      data.product.identifier.includes('annual')
+    ) {
+      return 'ANNUAL';
+    }
+
+    return 'MONTHLY';
+  }
+
+  const periodKey = getPeriodKey();
+
+  function getPlanTierLabel() {
+    const id = data.product.identifier.toLowerCase();
+    if (id.startsWith('ultimate')) return 'Ultimate';
+    if (id.startsWith('pro')) return 'Pro';
+    if (id.startsWith('plus')) return 'Plus';
+    return '';
+  }
+
   function getReccurencyStringDate() {
-    switch (data.packageType) {
+    switch (periodKey) {
       case 'ANNUAL':
         return 'Ano ';
       case 'SIX_MONTH':
         return '6 meses ';
       case 'MONTHLY':
-        return 'Mês ';
-      case 'CUSTOM':
-        return 'Mês ';
       default:
         return 'Mês ';
     }
@@ -37,27 +64,20 @@ export function PremiumPackageListItem({ data, onPress }: Props) {
 
   function getTrialPeriod() {
     if (data.product.introPrice) {
-      let periodUnit: string;
-      switch (data.product.introPrice.periodUnit) {
-        case 'DAY':
-          periodUnit = 'dias';
-          break;
-        case 'WEEK':
-          periodUnit = 'semanas';
-          break;
-        case 'MONTH':
-          periodUnit = 'meses';
-          break;
-        case 'YEAR':
-          periodUnit = 'anos';
-          break;
-        default:
-          periodUnit = 'dias';
-          break;
-      }
+      const unitMap: Record<string, string> = {
+        DAY: data.product.introPrice.periodNumberOfUnits === 1 ? 'dia' : 'dias',
+        WEEK:
+          data.product.introPrice.periodNumberOfUnits === 1
+            ? 'semana'
+            : 'semanas',
+        MONTH:
+          data.product.introPrice.periodNumberOfUnits === 1 ? 'mês' : 'meses',
+        YEAR:
+          data.product.introPrice.periodNumberOfUnits === 1 ? 'ano' : 'anos',
+      };
 
-      const trialPeriod = `${data.product.introPrice.periodNumberOfUnits} ${periodUnit}`;
-      return trialPeriod;
+      const unit = unitMap[data.product.introPrice.periodUnit] ?? 'dias';
+      return `${data.product.introPrice.periodNumberOfUnits} ${unit}`;
     }
 
     return undefined;
@@ -67,22 +87,23 @@ export function PremiumPackageListItem({ data, onPress }: Props) {
     <Container onPress={onPress}>
       <ImgContainer />
 
+      <DiscountPrice style={{ fontFamily: theme.fonts.bold, fontSize: 13 }}>
+        {getPlanTierLabel()}
+      </DiscountPrice>
+
       <PriceContainer>
         <DiscountPrice style={{ fontFamily: theme.fonts.medium }}>
           {data.product.priceString}/{getReccurencyStringDate()}
-          {data.packageType === 'ANNUAL' && (
+          {periodKey === 'ANNUAL' && (
             <DiscountPrice style={{ fontSize: 11 }}>(-30%)</DiscountPrice>
           )}
-          {data.packageType === 'SIX_MONTH' && (
+          {periodKey === 'SIX_MONTH' && (
             <DiscountPrice style={{ fontSize: 11 }}>(-8%)</DiscountPrice>
-          )}
-          {data.packageType === 'CUSTOM' && (
-            <DiscountPrice style={{ fontSize: 11 }}>(Pré-pago)</DiscountPrice>
           )}
         </DiscountPrice>
       </PriceContainer>
 
-      {data.packageType !== 'MONTHLY' && (
+      {periodKey !== 'MONTHLY' && data.product.pricePerMonthString && (
         <DiscountPrice style={{ fontSize: 11 }}>
           Somente {data.product.pricePerMonthString}/mês
         </DiscountPrice>

@@ -121,4 +121,20 @@ describe('CurrencySelect items override', () => {
       closeSelectCurrency.mock.invocationCallOrder[0]
     );
   });
+
+  it('ITC-07 does not mark the fallback relation active for an unknown code', () => {
+    const chf = { id: 1, name: 'CHF', code: 'CHF', symbol: 'CHF' };
+    const screen = renderWithTheme(
+      <CurrencySelect
+        currency={chf}
+        setCurrency={jest.fn()}
+        closeSelectCurrency={jest.fn()}
+        items={[brl, usd]}
+      />
+    );
+
+    expect(screen.getByTestId('currency-row-1')).toBeTruthy();
+    expect(screen.queryByTestId('currency-row-1-active')).toBeNull();
+    expect(screen.queryByTestId('currency-row-5-active')).toBeNull();
+  });
 });

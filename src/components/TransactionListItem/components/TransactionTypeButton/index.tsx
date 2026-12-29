@@ -11,11 +11,11 @@ import {
 } from './styles';
 
 import {
-  runOnJS,
   withTiming,
   useSharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
+import {  scheduleOnRN } from 'react-native-worklets';
 
 type TabButtonType = {
   title: string;
@@ -63,7 +63,7 @@ export function TransactionTypeButton({
 
   const onTabPress = (index: number) => {
     tabPositionX.value = withTiming(buttonWidth * index, {}, () => {
-      runOnJS(handlePress)(index);
+      scheduleOnRN(handlePress, index);
     });
   };
 
@@ -101,6 +101,7 @@ export function TransactionTypeButton({
           return (
             <Button
               key={type}
+              type={type}
               isActive={isActive}
               onPress={() => onTabPress(index)}
             >

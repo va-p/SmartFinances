@@ -1,7 +1,5 @@
-import { CurrencyCodes } from '@interfaces/currencies';
-
 function formatCurrency(
-  currencyCode: CurrencyCodes,
+  currencyCode: string,
   value: number,
   isConverted = true,
   withFraction = true

@@ -346,6 +346,9 @@ export function InstitutionDetails() {
     const ordered: { title: string; data: AccountProps[] }[] = [];
     SECTION_ORDER.forEach((key) => {
       const title = SECTION_TITLES[key];
+      if (key === 'CREDIT') {
+        return;
+      }
       if (title === SECTION_TITLES.INVESTMENTS) {
         if (visibleInvestmentGroups.length > 0) {
           ordered.push({
@@ -369,29 +372,33 @@ export function InstitutionDetails() {
 
   // Credit card carousel: sorted alphabetically by name,
   // a flat sort, no sub-grouping or headers.
-  const creditCardAccounts = useMemo(() => sections
-    .filter(
-      (section) =>
-        !section.data.isVirtual &&
-          section.data.type === 'CREDIT' &&
-          section.data.subtype === 'CREDIT_CARD'
-    )
-    .sort((a, b) => {
-      const nameA = a.data?.name;
-      const nameB = b.data?.name;
+  const creditCardAccounts: AccountProps[] = useMemo(
+    () =>
+      filteredSections
+        .flatMap((section) => section.data)
+        .filter(
+          (account) =>
+            !account.isVirtual &&
+            account.type === 'CREDIT' &&
+            account.subtype === 'CREDIT_CARD'
+        )
+        .sort((a, b) => {
+          const nameA = a.name;
+          const nameB = b.name;
 
-      if (nameA && nameB) {
-        const institutionComparison =
-            nameA.localeCompare(nameB);
-        if (institutionComparison !== 0) return institutionComparison;
-      } else if (nameA && !nameB) {
-        return -1;
-      } else if (!nameA && nameB) {
-        return 1;
-      }
+          if (nameA && nameB) {
+            const institutionComparison = nameA.localeCompare(nameB);
+            if (institutionComparison !== 0) return institutionComparison;
+          } else if (nameA && !nameB) {
+            return -1;
+          } else if (!nameA && nameB) {
+            return 1;
+          }
 
-      return a.data.name.localeCompare(b.data.name);
-    }), [sections]);
+          return a.name.localeCompare(b.name);
+        }),
+    [filteredSections]
+  );
 
   function getAccountIcon(type: AccountTypes) {
     switch (type) {
@@ -594,6 +601,7 @@ export function InstitutionDetails() {
                 <>
                   <SectionTitle>Cartões de crédito</SectionTitle>
                   <FlatList
+                    testID="institution-credit-card-carousel"
                     data={creditCardAccounts}
                     keyExtractor={(item) => String(item.id)}
                     renderItem={({ item, index }: _renderItemProps) =>

@@ -303,6 +303,19 @@ describe('buildTransferCreatePayload (TR-6 / D-02)', () => {
     expect(payload.credit.amount_in_account_currency).toBe(600);
     expect(payload.credit.exchange_rate).toBe(6);
   });
+
+  it('ITC-09 carries the selected code on both legs without changing financial fields', () => {
+    const payload = buildTransferCreatePayload(baseInput());
+
+    expect(payload.debit.currency_code).toBe('USD');
+    expect(payload.credit.currency_code).toBe('USD');
+    expect(payload.debit.amount).toBe(100);
+    expect(payload.debit.amount_in_account_currency).toBeNull();
+    expect(payload.debit.exchange_rate).toBeNull();
+    expect(payload.credit.amount).toBe(100);
+    expect(payload.credit.amount_in_account_currency).toBe(500);
+    expect(payload.credit.exchange_rate).toBe(5);
+  });
 });
 
 describe('buildTransferEditPayload (TR-4 / TR-6)', () => {
@@ -406,6 +419,21 @@ describe('buildTransferEditPayload (TR-4 / TR-6)', () => {
     expect(payload.exchange_rate).toBe(6);
     expect(payload.amount_in_account_currency_related_transaction).toBe(90);
     expect(payload.exchange_rate_related_transaction).toBe(0.9);
+  });
+
+  it('ITC-09 carries the selected code on transfer edit without changing financial or link fields', () => {
+    const payload = buildTransferEditPayload(
+      baseInput({ transactionId: '7', primaryType: 'TRANSFER_DEBIT' })
+    );
+
+    expect(payload.currency_code).toBe('USD');
+    expect(payload.amount).toBe(100);
+    expect(payload.amount_in_account_currency).toBeNull();
+    expect(payload.exchange_rate).toBeNull();
+    expect(payload.amount_in_account_currency_related_transaction).toBe(500);
+    expect(payload.exchange_rate_related_transaction).toBe(5);
+    expect(payload.related_transaction_account_id).toBe(20);
+    expect(payload.updateRelated).toBe(true);
   });
 });
 
@@ -558,6 +586,22 @@ describe('buildSingleLegTransferPayload (TRC-09/TRC-10)', () => {
 
     expect(payload.account_id).toBe(10);
     expect(payload.category_id).toBe('cat-1');
+  });
+
+  it('ITC-09 carries the selected code on single-leg edit without changing financial fields', () => {
+    const payload = buildSingleLegTransferPayload(
+      singleLegInput({
+        amount: -300,
+        primaryType: 'TRANSFER_DEBIT' as const,
+        account: { id: 10, currency: { code: 'BRL' } },
+      })
+    );
+
+    expect(payload.currency_code).toBe('USD');
+    expect(payload.amount).toBe(300);
+    expect(payload.amount_in_account_currency).toBe(1500);
+    expect(payload.exchange_rate).toBe(5);
+    expect(payload.updateRelated).toBe(true);
   });
 });
 

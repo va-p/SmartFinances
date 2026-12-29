@@ -5,6 +5,7 @@ import { ThemeProvider } from 'styled-components';
 
 import lightTheme from '@themes/lightTheme';
 import TransactionListItem from '@components/TransactionListItem';
+import { AmountNotConverted } from '@components/TransactionListItem/styles';
 
 import { TransactionProps } from '@interfaces/transactions';
 
@@ -48,6 +49,66 @@ const renderItem = (data: TransactionProps) =>
       />
     </ThemeProvider>
   );
+
+describe('TransactionListItem account DTO', () => {
+  it('shows the bank name from canonical bankingIntegration', () => {
+    const base = makeTransaction();
+    const screen = renderItem(
+      makeTransaction({
+        account: {
+          ...base.account,
+          bankingIntegration: {
+            id: 7,
+            createdAt: 0,
+            userId: 1,
+            provider: 'OPENI',
+            providerIntegrationId: 'provider-1',
+            lastSyncDate: '2026-10-01T12:00:00.000Z',
+            status: 'SYNCED',
+            connectorId: 'connector-1',
+            bankName: 'Nubank',
+            access_status: 'ACTIVE',
+          },
+        },
+      })
+    );
+
+    expect(screen.getByText('Nubank')).toBeTruthy();
+    expect(screen.getByText('Conta corrente')).toBeTruthy();
+  });
+});
+
+describe('TransactionListItem imported currency amounts', () => {
+  it('ITC-05 shows the original USD and principal BRL amounts', () => {
+    const screen = renderItem(
+      makeTransaction({
+        amount: -40,
+        amount_formatted: 'US$ 40,00',
+        amount_in_account_currency: 233.6,
+        amount_in_account_currency_formatted: 'R$ 233,60',
+        currency: { id: 2, name: 'US Dollar', code: 'USD', symbol: 'US$' },
+      })
+    );
+
+    expect(screen.getByText('R$ 233,60')).toBeTruthy();
+    expect(screen.getByText('US$ 40,00')).toBeTruthy();
+  });
+
+  it('ITC-05 renders only the original amount when conversion is absent', () => {
+    const screen = renderItem(
+      makeTransaction({
+        amount: -40,
+        amount_formatted: 'US$ 40,00',
+        amount_in_account_currency: undefined,
+        amount_in_account_currency_formatted: undefined,
+        currency: { id: 2, name: 'US Dollar', code: 'USD', symbol: 'US$' },
+      })
+    );
+
+    expect(screen.getByText('US$ 40,00')).toBeTruthy();
+    expect(screen.UNSAFE_getByType(AmountNotConverted).props.children).toBeFalsy();
+  });
+});
 
 describe('TransactionListItem with unlinked transfer legs (TRC-11)', () => {
   // The row must never touch link data: a null link renders the same row

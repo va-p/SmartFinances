@@ -71,7 +71,7 @@ function TransactionListItem({
     >
       <View>
         <Container
-          entering={FadeInUp.delay(index * 10)}
+          entering={FadeInUp.delay(index * 5)}
           style={{
             backgroundColor: isSelected
               ? theme.colors.primary_dark
@@ -105,10 +105,10 @@ function TransactionListItem({
                 </CategoryAndAccountSeparator>
 
                 <BankNameAndAccountGroup>
-                  {data.account?.banking_integration?.bankName && (
+                  {data.account?.bankingIntegration?.bankName && (
                     <>
                       <BankName>
-                        {data.account.banking_integration.bankName}
+                        {data.account.bankingIntegration.bankName}
                       </BankName>
 
                       <CategoryAndAccountSeparator>
