@@ -21,6 +21,7 @@ import { useTransactionsQuery } from '@hooks/useTransactionsQuery';
 // Utils
 import formatCurrency from '@utils/formatCurrency';
 import { calculateOverviewCategoryTotals } from '@utils/calculateOverviewCategoryTotals';
+import { calculateCashFlowTotals } from '@utils/cashFlow';
 import { calculateRealizedTotalAssets } from '@utils/calculateRealizedTotalAssets';
 import { buildPeriodRulerDates } from '@utils/buildPeriodRulerDates';
 import { buildNetWorthEvolution } from '@utils/buildNetWorthEvolution';
@@ -140,6 +141,7 @@ export function Overview() {
         patrimonialEvolution: [],
         revenuesByCategory: [],
         expensesByCategory: [],
+        cashFlowTotals: { revenues: 0, expenses: 0, cashFlow: 0 },
       };
     }
 
@@ -211,6 +213,24 @@ export function Overview() {
 
     const revenuesByCategory = calculateTotals('CREDIT');
     const expensesByCategory = calculateTotals('DEBIT');
+    const cashFlowTotals = calculateCashFlowTotals({
+      transactions: transactionsBySelectedPeriod,
+      baseCurrencyCode,
+      quotes: {
+        brlQuoteBtc,
+        brlQuoteEur,
+        brlQuoteUsd,
+        btcQuoteBrl,
+        btcQuoteEur,
+        btcQuoteUsd,
+        eurQuoteBrl,
+        eurQuoteBtc,
+        eurQuoteUsd,
+        usdQuoteBrl,
+        usdQuoteBtc,
+        usdQuoteEur,
+      },
+    });
 
     // --- patrimonial evolution (net worth chart) ---
     // Extracted to a shared utility — same calculation as the Accounts
@@ -243,6 +263,7 @@ export function Overview() {
       patrimonialEvolution,
       revenuesByCategory,
       expensesByCategory,
+      cashFlowTotals,
     };
   }, [
     transactions,
@@ -307,14 +328,19 @@ export function Overview() {
     });
   }
 
-  const curRevenues = processedData.revenuesByCategory.reduce(
+  const categoryRevenues = processedData.revenuesByCategory.reduce(
     (sum, cat) => sum + cat.total,
     0
   );
-  const curExpenses = processedData.expensesByCategory.reduce(
+  const categoryExpenses = processedData.expensesByCategory.reduce(
     (sum, cat) => sum + cat.total,
     0
   );
+  const {
+    revenues: curRevenues,
+    expenses: curExpenses,
+    cashFlow: currentCashFlow,
+  } = processedData.cashFlowTotals;
 
   const cashFlow = [
     {
@@ -336,7 +362,7 @@ export function Overview() {
     {
       title: formatCurrency(
         baseCurrencyCode,
-        Number(curRevenues - curExpenses),
+        currentCashFlow,
         false,
         true
       ),
@@ -346,11 +372,11 @@ export function Overview() {
   ];
   const categoriesSectionButtons: TabButtonType[] = [
     {
-      title: formatCurrency(baseCurrencyCode, curExpenses, false, true),
+      title: formatCurrency(baseCurrencyCode, categoryExpenses, false, true),
       description: 'Despesas',
     },
     {
-      title: formatCurrency(baseCurrencyCode, curRevenues, false, true),
+      title: formatCurrency(baseCurrencyCode, categoryRevenues, false, true),
       description: 'Receitas',
     },
   ];

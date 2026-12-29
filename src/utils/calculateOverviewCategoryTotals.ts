@@ -6,6 +6,7 @@ import { TransactionProps } from '@interfaces/transactions';
 
 import formatCurrency from '@utils/formatCurrency';
 import { convertToBaseCurrency, Quotes } from '@utils/baseCurrency';
+import { getTransactionCashFlowContribution } from '@utils/cashFlow';
 
 export interface OverviewCategoryData extends CategoryProps {
   total: number;
@@ -57,21 +58,15 @@ export function calculateOverviewCategoryTotals({
 
     let hasConvertedDebit = false;
     categoryTransactions.forEach((t) => {
-      // BC-21/BC-22/BC-23 — same conversion as the denominator above.
-      const converted = convertToBaseCurrency(
-        Number(t.amount_in_account_currency ?? t.amount),
-        t.account.currency.code,
+      const contribution = getTransactionCashFlowContribution(
+        t,
         baseCurrencyCode,
         quotes
       );
-      if (converted === null) return;
+      if (contribution === null) return;
       if (t.type === 'DEBIT') hasConvertedDebit = true;
 
-      const amount = new Decimal(converted);
-      categorySum =
-        t.account.type === 'CREDIT' && t.account.bankingIntegrationId // Credit card from banking integration (inverted logic)
-          ? categorySum.minus(amount)
-          : categorySum.plus(amount);
+      categorySum = categorySum.plus(contribution);
     });
 
     // Expense categories net same-category credits, but income-only

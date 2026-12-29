@@ -193,6 +193,30 @@ describe('calculateOverviewCategoryTotals', () => {
     expect(result[0].total).toBe(150);
   });
 
+  it('normalizes canonical synced-card signs and absolute account-currency values', () => {
+    const result = calculate('DEBIT', [
+      makeTransaction({
+        id: 1,
+        type: 'DEBIT',
+        amount: -200,
+        amount_in_account_currency: 200,
+        account: syncedCreditCardAccount,
+      }),
+      makeTransaction({
+        id: 2,
+        type: 'CREDIT',
+        amount: 50,
+        amount_in_account_currency: 50,
+        account: syncedCreditCardAccount,
+      }),
+    ]);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].total).toBe(150);
+    expect(result[0].totalFormatted).toBe('-R$\u00a0150,00');
+    expect(result[0].percent).toBe('75.00%');
+  });
+
   it('converts each amount to the base currency before netting the category', () => {
     const result = calculate(
       'DEBIT',
