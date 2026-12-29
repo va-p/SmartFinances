@@ -3,7 +3,11 @@ import groupTransactionsByDate, {
 } from '@utils/groupTransactionsByDate';
 import formatCurrency from '@utils/formatCurrency';
 import { isDateInSelectedPeriod } from '@utils/isDateInSelectedPeriod';
-import { convertToBaseCurrency, Quotes } from '@utils/baseCurrency';
+import { Quotes } from '@utils/baseCurrency';
+import {
+  calculateCashFlowTotals,
+  getTransactionCashFlowContribution,
+} from '@utils/cashFlow';
 import { excludeHiddenAccountTransactions } from '@utils/hiddenAccounts';
 
 import { CurrencyCodes } from '@interfaces/currencies';
@@ -98,26 +102,12 @@ export const processTransactions = (
 
     const groupKey = config.groupKey(transactionDate);
 
-    // Skip items without account data (e.g., optimistic updates missing nested objects)
-    if (!item.account?.type) return;
-
-    // BC-22 — the account-currency-denominated value, converted to the
-    // base currency BEFORE the chart aggregation sums it (BC-21).
-    const amountInAccountCurrency =
-      item.amount_in_account_currency ?? item.amount;
-    const converted = convertToBaseCurrency(
-      amountInAccountCurrency,
-      item.account.currency.code,
+    const contribution = getTransactionCashFlowContribution(
+      item,
       baseCurrencyCode,
       quotes
     );
-
-    // BC-23 — unsupported account currencies are skipped, never crash.
-    if (converted === null) return;
-
-    const isConectedCreditCardAccount =
-      item.account.bankingIntegrationId && item.account.type === 'CREDIT';
-    const amount = new Decimal(converted);
+    if (contribution === null) return;
 
     if (!cashFlowsMap[groupKey]) {
       cashFlowsMap[groupKey] = {
@@ -127,28 +117,12 @@ export const processTransactions = (
       };
     }
 
-    // Credit card from banking integration (inverted logic)
-    if (isConectedCreditCardAccount) {
-      if (item.type === 'CREDIT') {
-        cashFlowsMap[groupKey].totalRevenuesByPeriod =
-          cashFlowsMap[groupKey].totalRevenuesByPeriod.minus(amount); // Lógica invertida para Cartão de Crédito
-      }
-      if (item.type === 'DEBIT') {
-        cashFlowsMap[groupKey].totalExpensesByPeriod =
-          cashFlowsMap[groupKey].totalExpensesByPeriod.plus(amount); // Lógica invertida para Cartão de Crédito
-      }
-    }
-
-    // Other account types
-    if (!isConectedCreditCardAccount) {
-      if (item.type === 'CREDIT') {
-        cashFlowsMap[groupKey].totalRevenuesByPeriod =
-          cashFlowsMap[groupKey].totalRevenuesByPeriod.plus(amount);
-      }
-      if (item.type === 'DEBIT') {
-        cashFlowsMap[groupKey].totalExpensesByPeriod =
-          cashFlowsMap[groupKey].totalExpensesByPeriod.minus(amount);
-      }
+    if (contribution.isPositive()) {
+      cashFlowsMap[groupKey].totalRevenuesByPeriod =
+        cashFlowsMap[groupKey].totalRevenuesByPeriod.plus(contribution);
+    } else {
+      cashFlowsMap[groupKey].totalExpensesByPeriod =
+        cashFlowsMap[groupKey].totalExpensesByPeriod.plus(contribution);
     }
   });
 
@@ -247,18 +221,13 @@ export const processTransactions = (
     return secondDateParsed.getTime() - firstDateParsed.getTime();
   });
 
-  // Calculate the realized current Cash Flow (by selected period) from the
-  // past-only day totals - never re-parse the formatted currency strings.
   // Future rows stay listed in groupedTransactions (FUT-03) but contribute
-  // nothing here, mirroring the BC-23 unsupported-currency precedent.
-  const realizedGrouped = groupTransactionsByDate(
-    realizedForCashFlow,
+  // nothing to the realized total. Home, Overview, and day totals share the
+  // same contribution and aggregation rule.
+  const { cashFlow: currentCashFlowByPeriod } = calculateCashFlowTotals({
+    transactions: realizedForCashFlow,
+    baseCurrencyCode,
     quotes,
-    baseCurrencyCode
-  );
-  let currentCashFlowByPeriod = 0;
-  realizedGrouped.forEach((item) => {
-    currentCashFlowByPeriod += item.rawTotal;
   });
 
   return {
