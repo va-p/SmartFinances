@@ -328,14 +328,6 @@ export function Overview() {
     });
   }
 
-  const categoryRevenues = processedData.revenuesByCategory.reduce(
-    (sum, cat) => sum + cat.total,
-    0
-  );
-  const categoryExpenses = processedData.expensesByCategory.reduce(
-    (sum, cat) => sum + cat.total,
-    0
-  );
   const {
     revenues: curRevenues,
     expenses: curExpenses,
@@ -372,11 +364,11 @@ export function Overview() {
   ];
   const categoriesSectionButtons: TabButtonType[] = [
     {
-      title: formatCurrency(baseCurrencyCode, categoryExpenses, false, true),
+      title: formatCurrency(baseCurrencyCode, curExpenses, false, true),
       description: 'Despesas',
     },
     {
-      title: formatCurrency(baseCurrencyCode, categoryRevenues, false, true),
+      title: formatCurrency(baseCurrencyCode, curRevenues, false, true),
       description: 'Receitas',
     },
   ];
