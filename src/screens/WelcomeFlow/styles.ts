@@ -1,15 +1,29 @@
 import styled from 'styled-components/native';
 
+import { ThemeProps } from '@interfaces/theme';
+
 export const Container = styled.View`
   flex: 1;
   width: 100%;
 `;
 
-// The step slot: bounds the active step's content to its own area. A
-// step's overflowing children (percentage blocks, tall images, big fixed
-// margins) can then never paint over or steal taps from the step indicator
-// above (device-found fault: bullets untappable on the first screen only,
-// where the step content column is tallest).
+export const SkipButton = styled.TouchableOpacity`
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  z-index: 20;
+  elevation: 20;
+  padding: 8px;
+`;
+
+export const SkipText = styled.Text`
+  font-family: ${({ theme }) => (theme as ThemeProps).fonts.regular};
+  font-size: ${({ theme }) => (theme as ThemeProps).fonts.sizeSubtitle};
+  color: ${({ theme }) => (theme as ThemeProps).colors.textPlaceholder};
+`;
+
+// The step slot bounds each step and its injected pagination/actions to the
+// available area, preventing overflowing illustrations from stealing taps.
 export const StepContent = styled.View`
   flex: 1;
   overflow: hidden;

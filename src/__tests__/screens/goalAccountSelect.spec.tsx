@@ -21,6 +21,8 @@ jest.mock('@stores/userConfigsStorage', () => ({
 jest.mock('@stores/quotesStorage', () => ({
   useQuotes: jest.fn(),
 }));
+jest.mock('@screens/RegisterAccount', () => ({ RegisterAccount: () => null }));
+jest.mock('@components/Modals/ModalView', () => ({ ModalView: () => null }));
 
 const mockAccountsQuery = useAccountsQuery as jest.Mock;
 const mockUserConfigs = useUserConfigs as unknown as jest.Mock;

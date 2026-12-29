@@ -279,7 +279,7 @@ export function RegisterAccount({ id, closeAccount }: Props) {
             { text: 'Cadastrar nova conta' },
             {
               text: 'Voltar para a tela anterior',
-              onPress: () => handleCloseAccount,
+              onPress: handleCloseAccount,
             },
           ]);
         }
@@ -447,17 +447,18 @@ export function RegisterAccount({ id, closeAccount }: Props) {
                 width: '100%',
                 minHeight: 40,
                 maxHeight: 40,
-                marginTop: 10,
-                backgroundColor: theme.colors.shape,
+                paddingRight: 16,
+                marginBottom: 10,
                 borderRadius: 10,
+                backgroundColor: 'transparent'
               }}
               buttonTextStyle={{
                 fontFamily: theme.fonts.regular,
-                fontSize: 15,
+                fontSize: 14,
                 textAlign: 'left',
                 color: theme.colors.text,
               }}
-              renderDropdownIcon={() => <CaretRightIcon size={20} color={theme.colors.text} />}
+              renderDropdownIcon={() => <CaretRightIcon size={16} color={theme.colors.text} />}
               dropdownIconPosition='right'
               rowStyle={{ backgroundColor: theme.colors.background }}
               rowTextStyle={{ color: theme.colors.text }}

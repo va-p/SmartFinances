@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   RefreshControl,
@@ -35,6 +35,7 @@ import formatCurrency from '@utils/formatCurrency';
 import { formatTransactions } from '@utils/formatTransactions';
 import { processTransactions } from '@utils/processTransactions';
 import { filterTransactionsByAccounts } from '@utils/accountsFilter';
+import { canCreateConnection } from '@utils/benefitsLimits';
 import { formatSectionHeaderTitle } from '@utils/formatSectionHeaderTitle';
 import { FlashListTransactionItem } from '@utils/flattenTransactionsForFlashList';
 
@@ -94,6 +95,7 @@ import {
 import { useUser } from '@stores/userStorage';
 import { useQuotes } from '@stores/quotesStorage';
 import { useUserConfigs } from '@stores/userConfigsStorage';
+import { useBenefits } from '@stores/benefitsStorage';
 import { useSelectedPeriod } from '@stores/selectedPeriodStorage';
 import { DATABASE_CONFIGS, storageConfig } from '@database/database';
 import { useCurrentAccountSelected } from '@stores/currentAccountSelectedStorage';
@@ -109,6 +111,10 @@ import api from '@api/api';
 import { useHomeAnimations } from './hooks/useHomeAnimations';
 import { PeriodRulerList } from './components/PeriodRulerList';
 import { CashFlowInsightCard } from './components/CashFlowInsightCard';
+import {
+  OnboardingEmptyState,
+  shouldShowHomeOnboarding,
+} from './components/OnboardingEmptyState';
 import { useTransactionHandlers } from './hooks/useTransactionHandlers';
 
 const AnimatedFlashList = Animated.createAnimatedComponent(FlashList);
@@ -251,6 +257,8 @@ export function Home() {
     });
 
   const { data: transactions, isLoading, isError } = useTransactionsQuery();
+  const benefitsUsage = useBenefits((state) => state.usage);
+  const benefitsLimits = useBenefits((state) => state.limits);
 
   const { mutate: syncTransactions, isPending: isSyncing } =
     useSyncTransactions();
@@ -365,11 +373,11 @@ export function Home() {
     chartPeriodSelectedBottomSheetRef.current?.dismiss();
   }
 
-  function handleOpenRegisterTransactionModal() {
+  const handleOpenRegisterTransactionModal = useCallback(() => {
     setTransactionId('');
     clearSelection();
     registerTransactionBottomSheetRef.current?.present();
-  }
+  }, [clearSelection]);
 
   function handleCloseRegisterTransactionModal() {
     setTransactionId('');
@@ -378,6 +386,15 @@ export function Home() {
     clearSelection();
     registerTransactionBottomSheetRef.current?.dismiss();
   }
+
+  const handleConnectInstitution = useCallback(() => {
+    const canConnect = canCreateConnection(benefitsUsage, benefitsLimits);
+    router.navigate(
+      canConnect
+        ? '/accounts/bankingIntegrations'
+        : '/options/subscription'
+    );
+  }, [benefitsLimits, benefitsUsage, router]);
 
   // Widget "+" deep link: land on Home and auto-open the register sheet
   // (WDG-15/WDG-27). Clearing the param lets repeat taps re-fire.
@@ -419,6 +436,22 @@ export function Home() {
   }, [widgetParams.hideData, router]);
 
   function renderEmpty() {
+    if (
+      shouldShowHomeOnboarding({
+        transactions,
+        isLoading,
+        isError,
+        searchQuery,
+      })
+    ) {
+      return (
+        <OnboardingEmptyState
+          onAddTransaction={handleOpenRegisterTransactionModal}
+          onConnectInstitution={handleConnectInstitution}
+        />
+      );
+    }
+
     return <ListEmptyComponent />;
   }
 

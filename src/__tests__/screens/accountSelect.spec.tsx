@@ -1,5 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, Alert, RefreshControl } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  StyleSheet,
+} from 'react-native';
 
 import { fireEvent, render, within } from '@testing-library/react-native';
 import { ThemeProvider } from 'styled-components/native';
@@ -30,6 +35,34 @@ const mockAccountsQuery = useAccountsQuery as jest.Mock;
 const mockUserConfigs = useUserConfigs as unknown as jest.Mock;
 const mockQuotes = useQuotes as unknown as jest.Mock;
 const refetchAccounts = jest.fn();
+const mockRegisterAccountModal = { present: jest.fn(), dismiss: jest.fn() };
+let mockRegisterAccountModalProps: any;
+let mockRegisterAccountProps: any;
+
+/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
+jest.mock('@components/Modals/ModalView', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    ModalView: (props: any) => {
+      const { bottomSheetRef, children } = props;
+      mockRegisterAccountModalProps = props;
+      React.useImperativeHandle(
+        bottomSheetRef,
+        () => mockRegisterAccountModal,
+        []
+      );
+      return <View>{children}</View>;
+    },
+  };
+});
+jest.mock('@screens/RegisterAccount', () => ({
+  RegisterAccount: (props: any) => {
+    mockRegisterAccountProps = props;
+    return null;
+  },
+}));
+/* eslint-enable @typescript-eslint/no-var-requires, @typescript-eslint/no-shadow */
 
 const brl = { id: 1, name: 'Real', code: 'BRL', symbol: 'R$' } as const;
 const usd = { id: 2, name: 'Dólar', code: 'USD', symbol: '$' } as const;
@@ -125,6 +158,8 @@ function renderSelect(
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockRegisterAccountModalProps = undefined;
+  mockRegisterAccountProps = undefined;
   mockUserConfigs.mockReturnValue({ hideAmount: false, baseCurrency: brl });
   mockQuotes.mockReturnValue({
     brlQuoteBtc: { price: 0 },
@@ -320,5 +355,42 @@ describe('AccountSelect query contract (ASEL-06, ASEL-09)', () => {
     fireEvent(screen.UNSAFE_getByType(RefreshControl), 'refresh');
 
     expect(refetchAccounts).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AccountSelect creation shortcut (SCR-01/03/05)', () => {
+  it('opens creation from a 16px empty-list footer and returns to a refreshed selection', () => {
+    const { screen, closeSelectAccount } = renderSelect([]);
+
+    expect(
+      screen.getByText(
+        'Nenhuma conta criada ainda. Crie suas contas antes de adicionar as transações.'
+      )
+    ).toBeTruthy();
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId('account-select-create-footer').props.style
+      )
+    ).toMatchObject({
+      paddingBottom: 16,
+      paddingLeft: 16,
+      paddingRight: 16,
+      paddingTop: 16,
+    });
+
+    fireEvent.press(screen.getByText('Criar Conta Manual'));
+
+    expect(mockRegisterAccountModal.present).toHaveBeenCalledTimes(1);
+    expect(mockRegisterAccountModalProps).toMatchObject({
+      title: 'Criar Conta Manual',
+    });
+    expect(mockRegisterAccountProps).toMatchObject({ id: '' });
+    expect(closeSelectAccount).not.toHaveBeenCalled();
+
+    mockRegisterAccountProps.closeAccount();
+
+    expect(mockRegisterAccountModal.dismiss).toHaveBeenCalledTimes(1);
+    expect(refetchAccounts).toHaveBeenCalledTimes(1);
+    expect(closeSelectAccount).not.toHaveBeenCalled();
   });
 });

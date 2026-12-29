@@ -20,7 +20,7 @@ import { useTransactionsQuery } from '@hooks/useTransactionsQuery';
 
 // Utils
 import formatCurrency from '@utils/formatCurrency';
-import { convertToBaseCurrency } from '@utils/baseCurrency';
+import { calculateOverviewCategoryTotals } from '@utils/calculateOverviewCategoryTotals';
 import { calculateRealizedTotalAssets } from '@utils/calculateRealizedTotalAssets';
 import { buildPeriodRulerDates } from '@utils/buildPeriodRulerDates';
 import { buildNetWorthEvolution } from '@utils/buildNetWorthEvolution';
@@ -28,7 +28,6 @@ import { excludeHiddenAccountTransactions } from '@utils/hiddenAccounts';
 import { isDateInSelectedPeriod } from '@utils/isDateInSelectedPeriod';
 
 // Dependencies
-import Decimal from 'decimal.js';
 import { ptBR } from 'date-fns/locale';
 import { useRouter } from 'expo-router';
 import { useTheme } from 'styled-components';
@@ -57,7 +56,6 @@ import { useSelectedPeriod } from '@stores/selectedPeriodStorage';
 
 // Interfaces
 import { ThemeProps } from '@interfaces/theme';
-import { CategoryProps } from '@interfaces/categories';
 
 // Constants
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -70,11 +68,6 @@ enum CustomTab {
   Tab2,
 }
 
-interface CategoryData extends CategoryProps {
-  total: number;
-  totalFormatted: string;
-  percent: string;
-}
 
 function ExternalLabel({ item = undefined }: { item?: { text?: string } }) {
   const theme = useTheme() as ThemeProps;
@@ -194,96 +187,27 @@ export function Overview() {
       );
     });
 
-    const calculateTotals = (type: 'DEBIT' | 'CREDIT'): CategoryData[] => {
-      const totalsByCategory: CategoryData[] = [];
-      let totalAmountSelectedPeriod = new Decimal(0);
-      transactionsBySelectedPeriod
-        .filter((t) => t.type === type)
-        .forEach((t) => {
-          // BC-21/BC-22 — the account-currency value converted to the base
-          // currency before summing; BC-23 — unsupported pairs skip.
-          const converted = convertToBaseCurrency(
-            Math.abs(Number(t.amount_in_account_currency ?? t.amount)),
-            t.account.currency.code,
-            baseCurrencyCode,
-            {
-              brlQuoteBtc,
-              brlQuoteEur,
-              brlQuoteUsd,
-              btcQuoteBrl,
-              btcQuoteEur,
-              btcQuoteUsd,
-              eurQuoteBrl,
-              eurQuoteBtc,
-              eurQuoteUsd,
-              usdQuoteBrl,
-              usdQuoteBtc,
-              usdQuoteEur,
-            }
-          );
-          if (converted === null) return;
-
-          totalAmountSelectedPeriod = totalAmountSelectedPeriod.plus(converted);
-        });
-
-      categories.forEach((category) => {
-        let categorySum = new Decimal(0);
-        transactionsBySelectedPeriod
-          .filter((t) => t.category.id === category.id && t.type === type)
-          .forEach((t) => {
-            // BC-21/BC-22/BC-23 — same conversion as the denominator above
-            const converted = convertToBaseCurrency(
-              Number(t.amount_in_account_currency ?? t.amount),
-              t.account.currency.code,
-              baseCurrencyCode,
-              {
-                brlQuoteBtc,
-                brlQuoteEur,
-                brlQuoteUsd,
-                btcQuoteBrl,
-                btcQuoteEur,
-                btcQuoteUsd,
-                eurQuoteBrl,
-                eurQuoteBtc,
-                eurQuoteUsd,
-                usdQuoteBrl,
-                usdQuoteBtc,
-                usdQuoteEur,
-              }
-            );
-            if (converted === null) return;
-
-            const amount = new Decimal(converted);
-            categorySum =
-              t.account.type === 'CREDIT' && t.account.bankingIntegrationId // Credit card from banking integration (inverted logic)
-                ? categorySum.minus(amount)
-                : categorySum.plus(amount);
-          });
-
-        if (!categorySum.isZero()) {
-          const percent = `${(
-            (Math.abs(Number(categorySum)) /
-              Number(totalAmountSelectedPeriod)) *
-            100
-          ).toFixed(2)}%`;
-          const totalFormatted = formatCurrency(
-            baseCurrencyCode,
-            categorySum.toNumber(),
-            false,
-            true
-          );
-          const totalValue =
-            categorySum.toNumber() * (type === 'DEBIT' ? -1 : 1);
-          totalsByCategory.push({
-            ...category,
-            total: totalValue,
-            totalFormatted,
-            percent,
-          });
-        }
+    const calculateTotals = (type: 'DEBIT' | 'CREDIT') =>
+      calculateOverviewCategoryTotals({
+        transactions: transactionsBySelectedPeriod,
+        categories,
+        type,
+        baseCurrencyCode,
+        quotes: {
+          brlQuoteBtc,
+          brlQuoteEur,
+          brlQuoteUsd,
+          btcQuoteBrl,
+          btcQuoteEur,
+          btcQuoteUsd,
+          eurQuoteBrl,
+          eurQuoteBtc,
+          eurQuoteUsd,
+          usdQuoteBrl,
+          usdQuoteBtc,
+          usdQuoteEur,
+        },
       });
-      return totalsByCategory;
-    };
 
     const revenuesByCategory = calculateTotals('CREDIT');
     const expensesByCategory = calculateTotals('DEBIT');
