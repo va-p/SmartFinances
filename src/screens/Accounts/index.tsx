@@ -944,11 +944,7 @@ export function Accounts() {
           />
 
           {/** SCREEN FOOTER */}
-          <Footer
-            bottomTabHeight={
-              Platform.OS === 'android' ? bottomTabHeight : bottomTabHeight - 48
-            }
-          >
+          <Footer bottomTabHeight={bottomTabHeight}>
             <ButtonGroup>
               <AddAccountButton
                 icon='card'

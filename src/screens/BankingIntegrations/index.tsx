@@ -126,10 +126,7 @@ export function BankingIntegrations() {
         // No deep-link return (provider shows success/blank without
         // redirecting, or the user closed the view): give a verdict based
         // on reality instead of staying silent on a stale empty list.
-        const fresh = await waitForNewIntegration(
-          loadIntegrations,
-          knownIds
-        );
+        const fresh = await waitForNewIntegration(loadIntegrations, knownIds);
         if (fresh) {
           setIntegrations(fresh);
           Alert.alert(
@@ -250,13 +247,12 @@ export function BankingIntegrations() {
 
         <Footer
           testID='connect-new-account-footer'
-          bottomTabHeight={bottomTabBarHeight - 32}
+          bottomTabHeight={bottomTabBarHeight}
         >
           <Button.Root
             type='secondary'
             testID='connect-new-account-button'
             onPress={() => handlePressConnectNewAccount()}
-            style={{ marginHorizontal: 20 }}
           >
             <Button.Text
               text={

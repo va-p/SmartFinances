@@ -228,22 +228,15 @@ export function Goals() {
           }}
         />
 
-        <Footer
-          style={{
-            paddingBottom:
-              Platform.OS === 'ios'
-                ? bottomTabBarHeight - 32
-                : bottomTabBarHeight - 16,
-          }}
-        >
+        <Footer bottomTabHeight={bottomTabBarHeight}>
           <Button.Root onPress={() => handleOpenRegisterGoalModal()}>
             <Button.Text text='Criar nova meta' />
           </Button.Root>
         </Footer>
 
         <ModalView
-          type="primary"
-          title="Criar Nova Meta"
+          type='primary'
+          title='Criar Nova Meta'
           bottomSheetRef={goalRegisterBottomSheetRef}
           enableContentPanningGesture={false}
           enablePanDownToClose
@@ -251,7 +244,10 @@ export function Goals() {
           closeModal={() => handleCloseRegisterGoalModal()}
           onClose={() => handleCloseRegisterGoalModal()}
         >
-          <RegisterGoal id="" closeGoal={() => handleCloseRegisterGoalModal()} />
+          <RegisterGoal
+            id=''
+            closeGoal={() => handleCloseRegisterGoalModal()}
+          />
         </ModalView>
       </Container>
     </Screen>

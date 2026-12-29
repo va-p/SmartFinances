@@ -139,11 +139,10 @@ export function Institutions() {
 
         <Footer
           testID='add-institution-footer'
-          bottomTabHeight={bottomTabBarHeight - 32}
+          bottomTabHeight={bottomTabBarHeight}
         >
           <Button.Root
             onPress={() => handleOpenRegisterInstitutionModal()}
-            style={{ marginHorizontal: 20 }}
           >
             <Button.Text text='Criar Nova Instituição' />
           </Button.Root>

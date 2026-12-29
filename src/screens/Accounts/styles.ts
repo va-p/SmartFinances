@@ -96,13 +96,12 @@ export const SectionTitle = styled.Text`
 type FooterProps = {
   bottomTabHeight: number;
 };
-
 export const Footer = styled.View<FooterProps>`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px 8px;
-  margin-bottom: ${({ bottomTabHeight }) => bottomTabHeight}px;
+  padding: 8px 16px 0;
+  margin-bottom: ${({ bottomTabHeight }) => bottomTabHeight -8}px;
 `;
 
 export const ButtonGroup = styled.View`

@@ -131,12 +131,12 @@ export function Categories() {
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: 8,
-            paddingBottom: bottomTabBarHeight + 16,
+            paddingBottom: bottomTabBarHeight + 32,
           }}
           showsVerticalScrollIndicator={false}
         />
 
-        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
+        <Footer bottomTabHeight={bottomTabBarHeight}>
           <Button.Root
             onPress={() => handleOpenRegisterCategoryModal()}
             style={{ marginHorizontal: 20 }}

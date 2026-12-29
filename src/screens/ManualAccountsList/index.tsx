@@ -274,10 +274,9 @@ export function ManualAccountsList() {
           showsVerticalScrollIndicator={false}
         />
 
-        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
+        <Footer bottomTabHeight={bottomTabBarHeight}>
           <Button.Root
             onPress={() => handleOpenRegisterAccountModal()}
-            style={{ marginHorizontal: 20 }}
           >
             <Button.Text text='Criar Nova Conta' />
           </Button.Root>

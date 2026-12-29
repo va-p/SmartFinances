@@ -34,13 +34,13 @@ import {
 } from './styles';
 
 import {
-  runOnJS,
   withTiming,
   useSharedValue,
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
 import formatDatePtBr from '@utils/formatDatePtBr';
+import { useRevenueCat } from '@providers/RevenueCatProvider';
 
 import { Screen } from '@components/Screen';
 import { Header } from '@components/Header';
@@ -49,9 +49,10 @@ import { Gradient } from '@components/Gradient';
 import { addDays } from 'date-fns';
 import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { scheduleOnRN } from 'react-native-worklets';
 
-import { useRevenueCat } from '@providers/RevenueCatProvider';
 import { eUrl } from '@enums/enumsUrl';
+
 import { Benefit } from './components/Benefit';
 
 type PlanTier = 'plus' | 'pro' | 'ultimate';
@@ -237,7 +238,7 @@ export function PremiumBenefits() {
       const index = PLAN_TIERS.indexOf(tier);
 
       tabPositionX.value = withTiming(buttonWidth * index, {}, () => {
-        runOnJS(handleTierPress)(tier);
+        scheduleOnRN(handleTierPress, tier);
       });
     },
     [buttonWidth, handleTierPress, tabPositionX]

@@ -19,9 +19,10 @@ import { SkeletonCategoriesAndTagsScreen } from '@components/SkeletonCategoriesA
 
 import { RegisterTag } from '@screens/RegisterTag';
 
-
 function EmptyList() {
-  return <ListEmptyComponent text='Nenhuma etiqueta criada. Crie etiquetas para visualizá-las aqui.' />;
+  return (
+    <ListEmptyComponent text='Nenhuma etiqueta criada. Crie etiquetas para visualizá-las aqui.' />
+  );
 }
 export function Tags() {
   const bottomTabBarHeight = useBottomTabBarHeight();
@@ -116,7 +117,7 @@ export function Tags() {
 
         <Header.Root>
           <Header.BackButton />
-          <Header.Title title="Etiquetas" />
+          <Header.Title title='Etiquetas' />
         </Header.Root>
 
         <FlatList
@@ -145,11 +146,8 @@ export function Tags() {
           showsVerticalScrollIndicator={false}
         />
 
-        <Footer bottomTabHeight={bottomTabBarHeight - 32}>
-          <Button.Root
-            onPress={() => handleOpenRegisterTagModal()}
-            style={{ marginHorizontal: 20 }}
-          >
+        <Footer bottomTabHeight={bottomTabBarHeight}>
+          <Button.Root onPress={() => handleOpenRegisterTagModal()}>
             <Button.Text text='Criar Nova Etiqueta' />
           </Button.Root>
         </Footer>

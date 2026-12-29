@@ -17,7 +17,7 @@ export const ScrollContent = styled.ScrollView.attrs({
   showsVerticalScrollIndicator: false,
   contentContainerStyle: {
     backgroundColor: 'transparent',
-    paddingBottom: 140,
+    paddingBottom: 132,
   },
 })``;
 

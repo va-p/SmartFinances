@@ -17,4 +17,5 @@ export const Footer = styled.View<FooterProps>`
   bottom: ${({ bottomTabHeight }) => bottomTabHeight}px;
   left: 0;
   right: 0;
+  padding-horizontal: 20px;
 `;

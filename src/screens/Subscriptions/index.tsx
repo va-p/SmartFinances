@@ -248,7 +248,7 @@ export function Subscriptions() {
         {upcomingSummary && (
           <Footer
             onPress={() => handleOpenPayments()}
-            style={{ marginBottom: Platform.OS === 'ios' ? bottomTabBarHeight - 32 : bottomTabBarHeight - 16}}
+            style={{ marginBottom: bottomTabBarHeight }}
           >
             <FooterTextContainer>
               <FooterTitle>Próximos pagamentos</FooterTitle>

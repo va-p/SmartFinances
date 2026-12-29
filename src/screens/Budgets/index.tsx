@@ -29,9 +29,10 @@ import { useBudgetCategoriesSelected } from '@stores/budgetCategoriesSelected';
 // Interfaces
 import { BudgetProps } from '@interfaces/budget';
 
-
 function EmptyList() {
-  return <ListEmptyComponent text='Nenhum orçamento criado. Crie orçamentos para visualizá-los aqui.' />;
+  return (
+    <ListEmptyComponent text='Nenhum orçamento criado. Crie orçamentos para visualizá-los aqui.' />
+  );
 }
 export function Budgets() {
   const bottomTabBarHeight = useBottomTabBarHeight();
@@ -114,15 +115,15 @@ export function Budgets() {
           }}
         />
 
-        <Footer style={{ paddingBottom: Platform.OS === 'ios' ? bottomTabBarHeight - 32 : bottomTabBarHeight - 16 }}>
+        <Footer bottomTabHeight={bottomTabBarHeight}>
           <Button.Root onPress={() => handleOpenRegisterBudgetModal()}>
             <Button.Text text='Criar novo orçamento' />
           </Button.Root>
         </Footer>
 
         <ModalView
-          type="primary"
-          title="Criar Novo Orçamento"
+          type='primary'
+          title='Criar Novo Orçamento'
           bottomSheetRef={budgetRegisterBottomSheetRef}
           enableContentPanningGesture={false}
           enablePanDownToClose
@@ -131,7 +132,7 @@ export function Budgets() {
           onClose={() => handleCloseRegisterBudgetModal()}
         >
           <RegisterBudget
-            id=""
+            id=''
             closeBudget={() => handleCloseRegisterBudgetModal()}
           />
         </ModalView>
